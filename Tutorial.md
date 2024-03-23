@@ -235,10 +235,15 @@ That Vec3 looks random and complicated. All it does is specify some multipliers 
 
 You can also translate and scale renderables. Try it out for yourself, using `cube.scale(<scalar>)` and `cube.translate(<vec3>)`.
 
-Let's make the cube travel to the right and get smaller as time goes on, just for fun.
+Let's make the cube travel to the right and get smaller as time goes on, just for fun.  
+Because of how the math works, the order of transformations matters - we first scale, then rotate, then translate.
 ```cpp
 // in mainloop
-
+cube.scale(1.0f - 0.1f * window.getDeltaTime());
+cube.rotate(20.0f * window.getDeltaTime(), Onyx::Math::Vec3(0.2f, 1.0f, 0.5f));
+cube.translate(Onyx::Math::Vec3(1.0f * window.getDeltaTime(), 0.0f, 0.0f));
+```
+Scale is a multiplier based on the current scale. So, if we scale by 0.999 every frame, it will slowly get smaller. To incorporate this with delta time, we take 1 and subtract a small amount multiplied by delta time.
 
 ### Custom Renderables
 Coming soon!
