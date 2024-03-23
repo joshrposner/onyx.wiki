@@ -13,14 +13,223 @@ From the download, move/copy the include and lib directories to wherever you wan
 
 If you aren't using VS then you probably know what you're doing, just set the include and lib directories as I have described and link those four libraries, however you may have compiled them.  
 
-Now, to test, create a source file, and in the main method, enter:
+Now, to test, create a source file. Include the core library, initialize it with an error handler, run the demo, and terminate the library. Here is how that's done:
 ```cpp
-Onyx::ErrorHandler errorHandler(true, false);
-Onyx::Init();
+#include <Onyx/Core.h>
 
-Onyx::Terminate();
+int main()
+{
+	Onyx::ErrorHandler errorHandler(true, false);
+	Onyx::Init(errorHandler);
+	Onyx::Demo();
+	Onyx::Terminate();
 
-return 0;
+	return 0;
+}
 ```
 
-If everything was done right, the application should start and end with no errors. Don't worry, nothing fancy should have happened.
+Hit Ctrl + F5 in Visual Studio to run the program. If everything was done right, the application should start with a demo of a spinning colorful cube with some text. If it worked, congratulations! If not, try researching the errors you got.  
+
+Also, there may be a bunch of FreeType warnings, you can safely ignore these.  
+
+## Start Coding!
+As we have seen, you can run a quick demo with the code above, but let's make something ourselves.  
+
+Include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library.
+```cpp
+Onyx::ErrorHandler errorHandler(true, false);
+Onyx::Init(errorHandler);
+```
+The first argument in the error handler constructor is whether to log errors, the second whether to throw them.  
+
+### Window
+Now, let's create a window. We will use the Window class, so include `Onyx/Window.h`. When we create a window, we can specify the title, width, and height. We also have to initialize the window. At the end of the program, we need to dispose of the window.
+```cpp
+// after Onyx initialization
+Onyx::Window window("Onyx Tutorial", 1280, 720);
+window.init();
+
+// at the end of the program, just before Onyx termination
+window.dispose();
+```
+
+Running the program now should flash a window on the screen, but it will disappear instantly. We need to create the **mainloop**, a code block that runs every frame until the window is closed. Every frame, at the minimum, we need to tell the window to start rendering and to end rendering.
+```cpp
+while (window.isOpen())
+{
+	window.startRender();
+	window.endRender();
+}
+```
+Now the window should stay on the screen until we close it. The background is black, though, let's spice it up. Before the mainloop, let's set the background color of the window after we initialize it. This function takes a Vec3 as its argument, consisting of RGB values ranging from 0 to 1. Let's include `Onyx/Math.h` to use a Vec3.
+```cpp
+window.setBackgroundColor(Onyx::Math::Vec3(0.0f, 0.7f, 1.0f));
+```
+This should set the background to a nice sky blue color. Obviously, you can set it to whatever you want.  
+
+Quick note - there is doxygen documentation for all functions. If it's unclear what something does, in most IDEs, you can hover over the function and get a description of it.
+
+### Input Handling
+Before we get to rendering some stuff, let's detect some key presses. For this, we need an input handler. Include `Onyx/InputHandler.h`. After we create the window, let's create an input handler and bind it to the window by passing it as an argument. Then, in the mainloop, let's test if the escape key is pressed, and if it is, let's close the window. We also need to 'update' the input handler every frame.
+```cpp
+// after window creation
+Onyx::InputHandler input(window);
+
+// beginning of mainloop
+input.update();
+
+if (input.isKeyDown(ONYX_KEY_ESCAPE)) window.close();
+```
+We use the isKeyDown method to test whether a key is currently pressed down, and to identify the key we use definitions prefixed with ONYX_KEY.  
+
+Try running the program and hitting the escape key. It should close.  
+
+### Rendering
+Let's render something! To do this, we create ***renderables*** and render them in between the start and end render calls. Onyx has renderable presets that we can use to start. Let's include `Onyx/RenderablePresets.h` and create a colored triangle renderable with a side length of 1 and a red color. Then, let's render it in the mainloop. We also need to dispose of the renderable before the program exits.
+```cpp
+// after Onyx initialization
+Onyx::SetResourcePath("Onyx/resources"); // relative to solution directory
+
+// after window and input handler creation
+Onyx::Renderable triangle = Onyx::RenderablePresets::ColoredTriangle(1.0f, Onyx::Math::Vec3(1.0f, 0.0f, 0.0f));
+
+// in between start and end render calls in mainloop
+triangle.render();
+
+// just after window is disposed
+triangle.dispose();
+```
+Now there should be a red triangle in the middle of the screen. If there isn't, and you got an ugly error message saying files weren't found and the shader wasn't compiled, don't worry, this just means your resources folder (the one included in the download) isn't in the default spot. To fix this, either move the resources folder to be in the project directory, or specify the resource path with `Onyx::SetResourcePath(<path>)`.  
+
+### 3D World
+To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer. The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D or confusing art, so let's use perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We can also just dispose of the renderer now, rather than the triangle. Don't worry about memory leaks because the renderer copies the renderable, it's all covered by the library. We also need to 'update' the camera each frame.
+```cpp
+// after triangle creation
+Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
+
+Onyx::Renderer renderer(cam);
+renderer.add(triangle);
+
+// mainloop, after input handling but before rendering
+cam.update();
+
+// between start and end render calls
+renderer.render()
+
+// after window disposal
+renderer.dispose()
+```
+If you run the program now, you'll see... nothing! Don't worry, this is because the camera is inside of our triangle. Let's translate (change position) it backwards a bit.
+```cpp
+// after cam creation
+cam.translateFB(-2.0f);
+```
+Now, we can see the triangle again, and you may notice that its size has changed a bit. This is because, with our camera, the side lengths of the triangle are now truly 1 unit - before they were 1 times a percentage of the screen width or height, so it was wider than it was tall.  
+
+Now, let's actually add some camera controls so we can move around in our (seemingly not) 3D world. We'll use the input handler to test for the traditional movement controls (WASD, mouse movement), and use some camera functions to move it around. Again, for more info on each of the functions being run, you can hover over them in most IDEs to get documentation.
+```cpp
+if (input.isKeyDown(ONYX_KEY_W)) cam.translateFB(1.0f);
+if (input.isKeyDown(ONYX_KEY_A)) cam.translateLR(-1.0f);
+if (input.isKeyDown(ONYX_KEY_S)) cam.translateFB(-1.0f);
+if (input.isKeyDown(ONYX_KEY_D)) cam.translateLR(1.0f);
+if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f);
+if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f);
+
+cam.rotate(input.getMouseDeltas().getX(), input.getMouseDeltas().getY());
+```
+Now, we should be able to move around in our 3D world using WASD, space to go up, c to go down, and mouse to look around. But there's a problem, one you may have heard of before if you've worked with graphics programming before. We move a static amount every frame, which makes it so the movements will be much more drastic if the frame rate is higher. We can fix this by multiplying values used every frame by the time since the last frame - the ***delta time***. This calculation is covered by the window class. Multiply all 0.1f by `window.getDeltaTime()`, as well as the mouse deltas. It's also annoying how the cursor is still there while we're trying to fly around, so let's lock the cursor before the mainloop with `input.setCursorLock(true)`.
+
+Now, everything is pretty slow, so let's make some constants for the camera speed and sensitivity and multiply them as well. I like a speed of 4 and a sensitivity of 30:
+```cpp
+// before mainloop
+const float CAM_SPEED = 4.0f;
+const float CAM_SENS = 30.0f;
+
+// mainloop
+if (input.isKeyDown(ONYX_KEY_W)) cam.translateFB(1.0f * CAM_SPEED * window.getDeltaTime());
+if (input.isKeyDown(ONYX_KEY_A)) cam.translateLR(-1.0f * CAM_SPEED * window.getDeltaTime());
+if (input.isKeyDown(ONYX_KEY_S)) cam.translateFB(-1.0f * CAM_SPEED * window.getDeltaTime());
+if (input.isKeyDown(ONYX_KEY_D)) cam.translateLR(1.0f * CAM_SPEED * window.getDeltaTime());
+if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f * CAM_SPEED * window.getDeltaTime());
+if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f * CAM_SPEED * window.getDeltaTime());
+
+cam.rotate(input.getMouseDeltas().getX() * CAM_SENS * window.getDeltaTime(), input.getMouseDeltas().getY() * CAM_SENS * window.getDeltaTime());
+```
+
+Now our 3D scene should have some smooth movement controls.  
+Let's change our boring triangle to a cube to complement our newfound third dimension:
+```cpp
+Onyx::Renderable cube = Onyx::RenderablePresets::ColoredCube(1.0f, Onyx::Math::Vec3(1.0f, 0.0f, 0.0f));
+// ...
+renderer.add(cube);
+```
+
+Here is all the source code up to this point:
+```cpp
+#include <Onyx/Core.h>
+#include <Onyx/Window.h>
+#include <Onyx/Math.h>
+#include <Onyx/InputHandler.h>
+#include <Onyx/RenderablePresets.h>
+#include <Onyx/Renderer.h>
+#include <Onyx/Camera.h>
+
+int main()
+{
+	Onyx::ErrorHandler errorHandler(true, false);
+	Onyx::Init(errorHandler);
+
+	Onyx::Window window("Onyx Tutorial", 1280, 720);
+	window.init();
+	window.setBackgroundColor(Onyx::Math::Vec3(0.0f, 0.7f, 1.0f));
+
+	Onyx::InputHandler input(window);
+
+	Onyx::Renderable cube = Onyx::RenderablePresets::ColoredCube(1.0f, Onyx::Math::Vec3(1.0f, 0.0f, 0.0f));
+
+	Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
+	cam.translateFB(-2.0f);
+
+	Onyx::Renderer renderer(cam);
+	renderer.add(cube);
+
+	const float CAM_SPEED = 4.0f;
+	const float CAM_SENS = 30.0f;
+
+	input.setCursorLock(true);
+
+	while (window.isOpen())
+	{
+		input.update();
+
+		if (input.isKeyDown(ONYX_KEY_ESCAPE)) window.close();
+
+		if (input.isKeyDown(ONYX_KEY_W)) cam.translateFB(1.0f * CAM_SPEED * window.getDeltaTime());
+		if (input.isKeyDown(ONYX_KEY_A)) cam.translateLR(-1.0f * CAM_SPEED * window.getDeltaTime());
+		if (input.isKeyDown(ONYX_KEY_S)) cam.translateFB(-1.0f * CAM_SPEED * window.getDeltaTime());
+		if (input.isKeyDown(ONYX_KEY_D)) cam.translateLR(1.0f * CAM_SPEED * window.getDeltaTime());
+		if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f * CAM_SPEED * window.getDeltaTime());
+		if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f * CAM_SPEED * window.getDeltaTime());
+
+		cam.rotate(input.getMouseDeltas().getX() * CAM_SENS * window.getDeltaTime(), input.getMouseDeltas().getY() * CAM_SENS * window.getDeltaTime());
+
+		cam.update();
+
+		window.startRender();
+		renderer.render();
+		window.endRender();
+	}
+
+	window.dispose();
+	renderer.dispose();
+
+	Onyx::Terminate();
+	return 0;
+}
+```
+
+### Transforms
+Coming soon!
+
+### Custom Renderables
+Coming soon!
