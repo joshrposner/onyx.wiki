@@ -233,9 +233,7 @@ cube.rotate(20.0f * window.getDeltaTime(), Onyx::Math::Vec3(0.2f, 1.0f, 0.5f);
 ```
 That Vec3 looks random and complicated. All it does is specify some multipliers of the angle for each axis. Well, that sounds complicated too. The X value of the vector is the multiplier of the angle around the x axis. The Y is the multiplier of the angle around the y axis, and you can probably figure out the Z. So, here, we rotate 20 * deltaTime * 0.2 degrees around the x axis, 20 * deltaTime * 1 degrees around the y axis, and 20 * deltaTime * 0.5 degrees around the y axis. No reason for these values in particular, just looks nice. Enough yapping, run the program and see for yourself!  
 
-You can also translate and scale renderables. Try it out for yourself, using `cube.scale(<scalar>)` and `cube.translate(<vec3>)`.
-
-Let's make the cube travel to the right and get smaller as time goes on, just for fun.  
+You can also translate and scale renderables. Let's make the cube travel to the right and get smaller as time goes on, just for fun.  
 Because of how the math works, the order of transformations matters - we first scale, then rotate, then translate.
 ```cpp
 // in mainloop
