@@ -87,9 +87,6 @@ Try running the program and hitting the escape key. It should close.
 ### Rendering
 Let's render something! To do this, we create ***renderables*** and render them in between the start and end render calls. Onyx has renderable presets that we can use to start. Let's include `Onyx/RenderablePresets.h` and create a colored triangle renderable with a side length of 1 and a red color. Then, let's render it in the mainloop. We also need to dispose of the renderable before the program exits.
 ```cpp
-// after Onyx initialization
-Onyx::SetResourcePath("Onyx/resources"); // relative to solution directory
-
 // after window and input handler creation
 Onyx::Renderable triangle = Onyx::RenderablePresets::ColoredTriangle(1.0f, Onyx::Math::Vec3(1.0f, 0.0f, 0.0f));
 
@@ -102,7 +99,7 @@ triangle.dispose();
 Now there should be a red triangle in the middle of the screen. If there isn't, and you got an ugly error message saying files weren't found and the shader wasn't compiled, don't worry, this just means your resources folder (the one included in the download) isn't in the default spot. To fix this, either move the resources folder to be in the project directory, or specify the resource path with `Onyx::SetResourcePath(<path>)`.  
 
 ### 3D World
-To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer. The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D or confusing art, so let's use perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We can also just dispose of the renderer now, rather than the triangle. Don't worry about memory leaks because the renderer copies the renderable, it's all covered by the library. We also need to 'update' the camera each frame.
+To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer. The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D or confusing art, so let's use perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We can also just dispose of the renderer now, rather than the triangle. Don't worry about memory leaks from the renderer copying the renderable, it's all covered by the library. We also need to 'update' the camera each frame.
 ```cpp
 // after triangle creation
 Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
@@ -229,7 +226,19 @@ int main()
 ```
 
 ### Transforms
-Coming soon!
+We can translate, rotate, and scale renderables, and it's very simple. Let's rotate the cube a little each frame, multiplying by the delta time again so it isn't frame rate dependent. 20 looks nice.
+```cpp
+// in mainloop
+cube.rotate(20.0f * window.getDeltaTime(), Onyx::Math::Vec3(0.2f, 1.0f, 0.5f);
+```
+That Vec3 looks random and complicated. All it does is specify some multipliers of the angle for each axis. Well, that sounds complicated too. The X value of the vector is the multiplier of the angle around the x axis. The Y is the multiplier of the angle around the y axis, and you can probably figure out the Z. So, here, we rotate 20 * deltaTime * 0.2 degrees around the x axis, 20 * deltaTime * 1 degrees around the y axis, and 20 * deltaTime * 0.5 degrees around the y axis. No reason for these values in particular, just looks nice. Enough yapping, run the program and see for yourself!  
+
+You can also translate and scale renderables. Try it out for yourself, using `cube.scale(<scalar>)` and `cube.translate(<vec3>)`.
+
+Let's make the cube travel to the right and get smaller as time goes on, just for fun.
+```cpp
+// in mainloop
+
 
 ### Custom Renderables
 Coming soon!
