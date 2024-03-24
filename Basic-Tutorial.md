@@ -245,11 +245,10 @@ Scale is a multiplier based on the current scale. So, if we scale by 0.999 every
 
 ### Textures
 Enough of that boring red color on our cube! Let's make it look like a wooden container. In the resources folder from the download, there is an image that we can use.  
-To create a texture, we need some image data to generate the texture from. We can do this with an ImageData object, so let's create one from that container image. We use the static Load() function in ImageData to load an image. Let's then create a Texture object from this image data. This will generate the actual texture that we can then attach to the renderable using the TexturedCube preset.
+To create a texture, we need some image data to generate the texture from. We can do this with an ImageData object, so let's create one from that container image. We use the static Load() function in ImageData to load an image. Let's then create a Texture object from this image data, and we can just do that all in one line. This will generate the actual texture that we can then attach to the renderable using the TexturedCube preset.
 ```cpp
 // replace renderable creation with this
-Onyx::ImageData container = Onyx::ImageData::Load(Onyx::GetResourcePath() + "/textures/container.jpg");
-Onyx::Texture texture(container);
+Onyx::Texture texture(Onyx::ImageData::Load(Onyx::GetResourcePath() + "/textures/container.jpg"));
 
 Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, texture);
 ```
