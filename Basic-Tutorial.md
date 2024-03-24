@@ -254,4 +254,4 @@ Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, texture);
 ```
 
 ## There's more to do!
-Check out the [Advanced Tutorial](#) for more advanced methods.
+Check out the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) for more advanced methods.
