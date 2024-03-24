@@ -1,4 +1,4 @@
-# Onyx Tutorial
+# Onyx - Basic Tutorial
 
 This is a tutorial that will help you easily get started creating projects with Onyx.  
 Before we get into the code, we need to set up our project.  
@@ -9,7 +9,7 @@ The pre-compiled binaries provided are compiled with Visual Studio 2022 for x64 
 Create a new C++ project in Visual Studio. Again, this setup is specific to Visual Studio; you can do whatever you want but can still follow this setup loosely.  
 
 We will need to set up the proper include and library directories, and specify what libraries we will be using.  
-From the download, move/copy the include and lib directories to wherever you want in the solution. Go to the properties page for the project, and under C/C++ > General, enter the include path in Additional Include Directories. Do the same for Additional Library Directories under Linker > General. Then, under Linker > Input, in Additional Dependencies, add `opengl32.lib`, `glfw3.lib`, `freetype.lib`, and `onyx.lib`. It is also necessary to change your configuration to Release and x64.
+From the download, move/copy the include and lib directories to wherever you want in the solution. Go to the properties page for the project (make sure the dropdowns at the top are All Configurations and All Platforms), and under C/C++ > General, enter the include path in Additional Include Directories. Do the same for Additional Library Directories under Linker > General. Then, under Linker > Input, in Additional Dependencies, add `opengl32.lib`, `glfw3.lib`, `freetype.lib`, and `onyx.lib`. It is also necessary to change your configuration to Release and x64.
 
 If you aren't using VS then you probably know what you're doing, just set the include and lib directories as I have described and link those four libraries, however you may have compiled them.  
 
@@ -161,7 +161,7 @@ Onyx::Renderable cube = Onyx::RenderablePresets::ColoredCube(1.0f, Onyx::Math::V
 renderer.add(cube);
 ```
 
-Here is all the source code up to this point:
+Here's all the source code up to this point:
 ```cpp
 #include <Onyx/Core.h>
 #include <Onyx/Window.h>
@@ -243,5 +243,16 @@ cube.translate(Onyx::Math::Vec3(1.0f * window.getDeltaTime(), 0.0f, 0.0f));
 ```
 Scale is a multiplier based on the current scale. So, if we scale by 0.999 every frame, it will slowly get smaller. To incorporate this with delta time, we take 1 and subtract a small amount multiplied by delta time.
 
-### Custom Renderables
-Coming soon!
+### Textures
+Enough of that boring red color on our cube! Let's make it look like a wooden container. In the resources folder from the download, there is an image that we can use.  
+To create a texture, we need some image data to generate the texture from. We can do this with an ImageData object, so let's create one from that container image. We use the static Load() function in ImageData to load an image. Let's then create a Texture object from this image data. This will generate the actual texture that we can then attach to the renderable using the TexturedCube preset.
+```cpp
+// replace renderable creation with this
+Onyx::ImageData container = Onyx::ImageData::Load(Onyx::GetResourcePath() + "/textures/container.jpg");
+Onyx::Texture texture(container);
+
+Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, texture);
+```
+
+## There's more to do!
+Check out the [Advanced Tutorial](#) for more advanced methods.
