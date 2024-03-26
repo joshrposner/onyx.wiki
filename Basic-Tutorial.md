@@ -28,17 +28,18 @@ int main()
 }
 ```
 
-Hit Ctrl + F5 in Visual Studio to run the program. If everything was done right, the application should start with a demo of a spinning colorful cube with some text. If it worked, congratulations! If not, try researching the errors you got.  
+Hit Ctrl + F5 in Visual Studio to run the program. If everything was done right, the application should start with a demo of a spinning textured cube with some text. If it worked, congratulations! If not, try researching the errors you got.  
 
-Also, there may be a bunch of FreeType warnings, you can safely ignore these.  
+Also, there may be a bunch of PDB warnings, you can safely ignore these.  
 
 ## Start Coding!
 As we have seen, you can run a quick demo with the code above, but let's make something ourselves.  
 
-Include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library.
+Include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library using that handler. (If you don't create an error handler, which you may not for production since it would be slightly faster, then you can just call Init() with no arguments.) Let's terminate the library after. All of the code from this point will come before the terminate call.
 ```cpp
 Onyx::ErrorHandler errorHandler(true, false);
 Onyx::Init(errorHandler);
+Onyx::Terminate();
 ```
 The first argument in the error handler constructor is whether to log errors, the second whether to throw them.  
 
@@ -53,8 +54,9 @@ window.init();
 window.dispose();
 ```
 
-Running the program now should flash a window on the screen, but it will disappear instantly. We need to create the **mainloop**, a code block that runs every frame until the window is closed. Every frame, at the minimum, we need to tell the window to start rendering and to end rendering.
+Running the program now should flash a window on the screen, but it will disappear instantly. We need to create the ***mainloop***, a code block that runs every frame until the window is closed. Every frame, at the minimum, we need to tell the window to start rendering and to end rendering.
 ```cpp
+// in between window init and dispose
 while (window.isOpen())
 {
 	window.startRender();
@@ -63,6 +65,7 @@ while (window.isOpen())
 ```
 Now the window should stay on the screen until we close it. The background is black, though, let's spice it up. Before the mainloop, let's set the background color of the window after we initialize it. This function takes a Vec3 as its argument, consisting of RGB values ranging from 0 to 1. Let's include `Onyx/Math.h` to use a Vec3.
 ```cpp
+// after window init, before mainloop
 window.setBackgroundColor(Onyx::Math::Vec3(0.0f, 0.7f, 1.0f));
 ```
 This should set the background to a nice sky blue color. Obviously, you can set it to whatever you want.  
@@ -72,7 +75,7 @@ Quick note - there is doxygen documentation for all functions. If it's unclear w
 ### Input Handling
 Before we get to rendering some stuff, let's detect some key presses. For this, we need an input handler. Include `Onyx/InputHandler.h`. After we create the window, let's create an input handler and bind it to the window by passing it as an argument. Then, in the mainloop, let's test if the escape key is pressed, and if it is, let's close the window. We also need to 'update' the input handler every frame.
 ```cpp
-// after window creation
+// after window initialization
 Onyx::InputHandler input(window);
 
 // beginning of mainloop
@@ -134,15 +137,16 @@ if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f);
 
 cam.rotate(input.getMouseDeltas().getX(), input.getMouseDeltas().getY());
 ```
-Now, we should be able to move around in our 3D world using WASD, space to go up, c to go down, and mouse to look around. But there's a problem, one you may have heard of if you've worked with graphics programming before. We move a static amount every frame, which makes it so the movements will be much more drastic if the frame rate is higher. We can fix this by multiplying values used every frame by the time since the last frame - the ***delta time***. This calculation is covered by the window class. Multiply all 1.0f by `window.getDeltaTime()`, as well as the mouse deltas. It's also annoying how the cursor is still there while we're trying to fly around, so let's lock the cursor before the mainloop with `input.setCursorLock(true)`.
+Now, we should be able to move around in our 3D world using WASD, space to go up, c to go down, and mouse to look around. But there's a problem, one you may have heard of if you've worked with graphics programming before. We move a static amount every frame, which makes it so the movements will be much more drastic if the frame rate is higher. We can fix this by multiplying values used every frame by the time since the last frame - the ***delta time***. This calculation is covered by the window class. Multiply all 1.0f by `window.getDeltaTime()`. We don't need to do this with mouse deltas, though, since they are updated every frame by input.update(). It's also annoying how the cursor is still there while we're trying to fly around, so let's lock the cursor before the mainloop with `input.setCursorLock(true)`.
 
-Now, everything is pretty slow, so let's make some constants for the camera speed and sensitivity and multiply them as well. I like a speed of 4 and a sensitivity of 30:
+Now, movement is pretty slow and sensitivity is pretty fast, so let's make some constants for the camera speed and sensitivity and multiply them as well. To make sensitivity a scale of 0-100 or something like it usually is in games, we'll multiply by .005 and then by the sensitivity. I like a speed of 4 and a sensitivity of 50:
 ```cpp
 // before mainloop
 const float CAM_SPEED = 4.0f;
-const float CAM_SENS = 30.0f;
+const float CAM_SENS = 50.0f;
 
 // mainloop
+if (input.isKeyDown(ONYX_KEY_ESCAPE)) window.close();
 if (input.isKeyDown(ONYX_KEY_W)) cam.translateFB(1.0f * CAM_SPEED * window.getDeltaTime());
 if (input.isKeyDown(ONYX_KEY_A)) cam.translateLR(-1.0f * CAM_SPEED * window.getDeltaTime());
 if (input.isKeyDown(ONYX_KEY_S)) cam.translateFB(-1.0f * CAM_SPEED * window.getDeltaTime());
@@ -150,7 +154,7 @@ if (input.isKeyDown(ONYX_KEY_D)) cam.translateLR(1.0f * CAM_SPEED * window.getDe
 if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f * CAM_SPEED * window.getDeltaTime());
 if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f * CAM_SPEED * window.getDeltaTime());
 
-cam.rotate(input.getMouseDeltas().getX() * CAM_SENS * window.getDeltaTime(), input.getMouseDeltas().getY() * CAM_SENS * window.getDeltaTime());
+cam.rotate(input.getMouseDeltas().getX() * 0.005f * CAM_SENS, input.getMouseDeltas().getY() * 0.005f * CAM_SENS);
 ```
 
 Now our 3D scene should have some smooth movement controls.  
@@ -229,7 +233,7 @@ int main()
 We can translate, rotate, and scale renderables, and it's very simple. Let's rotate the cube a little each frame, multiplying by the delta time again so it isn't frame rate dependent. 20 looks nice.
 ```cpp
 // in mainloop
-cube.rotate(20.0f * window.getDeltaTime(), Onyx::Math::Vec3(0.2f, 1.0f, 0.5f);
+cube.rotate(20.0f * window.getDeltaTime(), Onyx::Math::Vec3(0.2f, 1.0f, 0.5f));
 ```
 That Vec3 looks random and complicated. All it does is specify some multipliers of the angle for each axis. Well, that sounds complicated too. The X value of the vector is the multiplier of the angle around the x axis. The Y is the multiplier of the angle around the y axis, and you can probably figure out the Z. So, here, we rotate 20 * deltaTime * 0.2 degrees around the x axis, 20 * deltaTime * 1 degrees around the y axis, and 20 * deltaTime * 0.5 degrees around the y axis. No reason for these values in particular, just looks nice. Enough yapping, run the program and see for yourself!  
 
@@ -243,12 +247,16 @@ cube.translate(Onyx::Math::Vec3(1.0f * window.getDeltaTime(), 0.0f, 0.0f));
 ```
 Scale is a multiplier based on the current scale. So, if we scale by 0.999 every frame, it will slowly get smaller. To incorporate this with delta time, we take 1 and subtract a small amount multiplied by delta time.
 
+You also may notice that it's not actually just traveling to the right. When we rotate an object, we rotate its axes too, so the x axis that we are translating on is actually rotating with the object. This makes it travel in some sort of circle, if you follow it around for a bit or go above it.
+
+You may also notice, if you follow it around for a bit, that you seem to get faster. That confused me also, but I realized it's just because the cube is getting smaller.
+
 ### Textures
 Enough of that boring red color on our cube! Let's make it look like a wooden container. In the resources folder from the download, there is an image that we can use.  
-To create a texture, we need some image data to generate the texture from. We can do this with an ImageData object, so let's create one from that container image. We use the static Load() function in ImageData to load an image. Let's then create a Texture object from this image data, and we can just do that all in one line. This will generate the actual texture that we can then attach to the renderable using the TexturedCube preset.
+To create a texture, we need some image data to generate the texture from. We can do this with an ImageData object, so let's create one from that container image. We use the static Load() function in ImageData to load an image, and the Onyx::Resources() function to generate a file path relative to the resource path. Let's then create a Texture object from this image data, and we can just do that all in one line. This will generate the actual texture that we can then attach to the renderable using the TexturedCube preset.
 ```cpp
 // replace renderable creation with this
-Onyx::Texture texture(Onyx::ImageData::Load(Onyx::GetResourcePath() + "/textures/container.jpg"));
+Onyx::Texture texture(Onyx::ImageData::Load(Onyx::Resources("textures/container.jpg"));
 
 Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, texture);
 ```
