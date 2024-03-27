@@ -141,7 +141,7 @@ if (input.isKeyDown(ONYX_KEY_D)) cam.translateLR(1.0f);
 if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f);
 if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f);
 
-cam.rotate(input.getMouseDeltas().x, input.getMouseDeltas().y);
+cam.rotate(input.getMouseDeltas().getX(), input.getMouseDeltas().getY());
 ```
 Now, we should be able to move around in our 3D world using WASD, space to go up, c to go down, and mouse to look around. But there's a problem, one you may have heard of if you've worked with graphics programming before. We move a static amount every frame, which makes it so the movements will be much more drastic if the frame rate is higher. We can fix this by multiplying values used every frame by the time since the last frame - the ***delta time***. This calculation is covered by the window class. Multiply all 1.0f by `window.getDeltaTime()`. We don't need to do this with mouse deltas, though, since they are updated every frame by input.update(). It's also annoying how the cursor is still there while we're trying to fly around, so let's lock the cursor before the mainloop with `input.setCursorLock(true)`.
 
@@ -160,7 +160,7 @@ if (input.isKeyDown(ONYX_KEY_D)) cam.translateLR(1.0f * CAM_SPEED * window.getDe
 if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f * CAM_SPEED * window.getDeltaTime());
 if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f * CAM_SPEED * window.getDeltaTime());
 
-cam.rotate(input.getMouseDeltas().x * 0.005f * CAM_SENS, input.getMouseDeltas().y * 0.005f * CAM_SENS);
+cam.rotate(input.getMouseDeltas().getX() * 0.005f * CAM_SENS, input.getMouseDeltas().getY() * 0.005f * CAM_SENS);
 ```
 
 Now our 3D scene should have some smooth movement controls.  
@@ -218,7 +218,7 @@ int main()
 		if (input.isKeyDown(ONYX_KEY_SPACE)) cam.translateUD(1.0f * CAM_SPEED * window.getDeltaTime());
 		if (input.isKeyDown(ONYX_KEY_C)) cam.translateUD(-1.0f * CAM_SPEED * window.getDeltaTime());
 
-		cam.rotate(input.getMouseDeltas().x * CAM_SENS * window.getDeltaTime(), input.getMouseDeltas().y * CAM_SENS * window.getDeltaTime());
+		cam.rotate(input.getMouseDeltas().getX() * CAM_SENS * window.getDeltaTime(), input.getMouseDeltas().getY() * CAM_SENS * window.getDeltaTime());
 
 		cam.update();
 
@@ -304,9 +304,9 @@ Below the FPS counter, I'm going to make some text that displays the coordinates
 // in between text renderer StartRender and EndRender
 textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, 720.0f - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
 textRenderer.render(
-	"XYZ: (" + std::to_string((int)cam.getPosition().x) + ", " + 
-	std::to_string((int)cam.getPosition().y) + ", " + 
-	std::to_string((int)cam.getPosition().z) + ")",
+	"XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " + 
+	std::to_string((int)cam.getPosition().getY()) + ", " + 
+	std::to_string((int)cam.getPosition().getZ()) + ")",
 	Vec2(20.0f, 720.0f - roboto.getSize() * 1.6f - 7.0f), 0.5f,
 	Vec3(1.0f, 1.0f, 1.0f)
 );
