@@ -311,4 +311,4 @@ textRenderer.render(
 ```
 
 ## There's more to do!
-Check out the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) for more advanced information, like ***custom renderables***, ***custom shaders***, and other useful but miscellaneous information.
+Check out the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) for more advanced information, like ***custom renderables***, ***UI rendering***, ***custom shaders***, and other useful but miscellaneous information and methods.
