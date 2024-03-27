@@ -47,7 +47,7 @@ Let's also declare that we will be using Vec2 and Vec3, since it is annoying to 
 ```cpp
 using Onyx::Math::Vec2, Onyx::Math::Vec3
 ```
-_Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20._
+_Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20._
 
 ## The Window
 Now, let's create a window. We will use the Window class, so include `Onyx/Window.h`. When we create a window, we can specify the title, width, and height. We also have to initialize the window. At the end of the program, we need to dispose of the window.
