@@ -66,9 +66,9 @@ while (window.isOpen())
 Now the window should stay on the screen until we close it. The background is black, though, let's spice it up. Before the mainloop, let's set the background color of the window after we initialize it. This function takes a Vec3 as its argument, consisting of RGB values ranging from 0 to 1. Let's include `Onyx/Math.h` to use a Vec3.
 ```cpp
 // after window init, before mainloop
-window.setBackgroundColor(Onyx::Math::Vec3(0.0f, 0.7f, 1.0f));
+window.setBackgroundColor(Onyx::Math::Vec3(0.0f, 0.2f, 0.4f));
 ```
-This should set the background to a nice sky blue color. Obviously, you can set it to whatever you want.  
+This should set the background to a nice blue color. Obviously, you can set it to whatever you want.  
 
 Quick note - there is doxygen documentation for all functions. If it's unclear what something does, in most IDEs, you can hover over the function and get a description of it.
 
@@ -271,14 +271,25 @@ Let's include `Onyx/TextRenderer.h` and create a text renderer. Then, create a F
 ```cpp
 // before mainloop
 Onyx::TextRenderer textRenderer(window);
-Onyx::Font roboto(Onyx::Resources("fonts/Roboto/Roboto-Regular.ttf"), 48);
+Onyx::Font roboto(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
 textRenderer.setFont(roboto);
 ```
 
-Now, let's render some text. The text renderer has its own (static) StartRender and EndRender functions. They technically aren't necessary, but they solve an error where text may be rendered behind other objects if they are close enough. Also, if you use one, you have to use the other. So, let's call those methods, and in between them, let's write Hello World in red text. We want to render it on the top left of the screen. (0, 0) would be the bottom left of the screen, and 
+Now, let's render some text. The text renderer has its own (static) StartRender and EndRender functions. They technically aren't necessary, but they solve an error where text may be rendered behind other objects if they are close enough. Also, if you use one, you have to use the other. So, let's call those methods, and in between them, let's write Hello World in red text. We're going to render it on the bottom left of the screen, which would be (0, 0) in screen coordinates.
 ```cpp
 // in between window startRender and endRender
+Onyx::TextRenderer::StartRender();
+textRenderer.renderText("Hello, World!", Onyx::Math::Vec2(0.0f, 0.0f), Onyx::Math::Vec3(1.0f, 0.0f, 0.0f));
+Onyx::TextRenderer::EndRender();
+```
 
+Now, let's have it tell us something useful. Let's make an FPS counter, this time on the top left of the screen. FPS calculations are handled automatically by the window; you can get it with window.getFPS(). However, while the top left would be (0, 720), the coordinate you enter is the bottom left of the text that is rendered, so we need to lower it - specifically by the size of the text. Let's also add a little bit of padding so it looks nicer, maybe 20 pixels. So the coordinates of our text will be (20, 720 - fontSize - 20). I'm going to make it a nice cyan color this time, to match the background.
+```cpp
+Onyx::TextRenderer::StartRender();
+textRenderer.renderText("FPS: " + std::to_string(window.getFPS()), Onyx::Math::Vec2(0.0f, 720.0f - roboto.getSize()), Onyx::Math::Vec3(0.0f, 1.0f, 1.0f));
+Onyx::TextRenderer::EndRender();
+```
+Now we should have a nice FPS counter on the top of the screen.
 
 ## There's more to do!
 Check out the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) for more advanced methods.
