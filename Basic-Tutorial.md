@@ -260,6 +260,25 @@ Onyx::Texture texture(Onyx::ImageData::Load(Onyx::Resources("textures/container.
 
 Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, texture);
 ```
+Now the cube should look like a container.
+
+## Text Rendering
+The last thing we are going to cover in the basic tutorial is text rendering. There are two ways to render text in Onyx - statically or dynamically. Static text rendering is meant for text that will have little to no change during runtime, like showing keybinds or displaying a message. Static text objects can be changed, but should not be changed every frame. Dynamic text rendering is meant for text that will change constantly, like an FPS counter. Static text rendering is much faster, but dynamic is simpler. We are going to deal with dynamic text rendering in this tutorial.  
+
+To render text dynamically, all we need is a TextRenderer object and a Font object. Unlike the Renderer, this object does not take TextRenderables and render all of them when render() is called. Rather, render() is called with arguments specifying the text and text color.  
+
+Let's include `Onyx/TextRenderer.h` and create a text renderer. Then, create a Font object, and set the font of the text renderer to it. The text renderer needs a reference to the window, and the font needs a path to the TrueType font file and a size (yes, we need to create a new font to use a different size, more on that soon). In the resources folder, there is a fonts folder with the Roboto font predownloaded.
+```cpp
+// before mainloop
+Onyx::TextRenderer textRenderer(window);
+Onyx::Font roboto(Onyx::Resources("fonts/Roboto/Roboto-Regular.ttf"), 48);
+textRenderer.setFont(roboto);
+```
+
+Now, let's render some text. The text renderer has its own (static) StartRender and EndRender functions. They technically aren't necessary, but they solve an error where text may be rendered behind other objects if they are close enough. Also, if you use one, you have to use the other. So, let's call those methods, and in between them, let's write Hello World in red text. We want to render it on the top left of the screen. (0, 0) would be the bottom left of the screen, and 
+```cpp
+// in between window startRender and endRender
+
 
 ## There's more to do!
 Check out the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) for more advanced methods.
