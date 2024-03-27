@@ -4,7 +4,7 @@ This is a tutorial that will help you easily get started creating projects with 
 Before we get into the code, we need to set up our project.  
 
 ## Setup
-The pre-compiled binaries provided are compiled with Visual Studio 2022 for x64 and Release mode, and therefore this setup is specific to Visual Studio. If you choose to compile yourself so you don't have to use VS, be sure to also compile or find pre-compiled binaries for GLFW and FreeType that fit your platform.
+The pre-compiled binaries provided are compiled on Windows with Visual Studio 2022 for x64 and Release mode, and therefore this setup is specific to Visual Studio. If you choose to compile yourself so you don't have to use VS, be sure to also compile or find pre-compiled binaries for GLFW and FreeType that fit your platform.
 
 Create a new C++ project in Visual Studio. Again, this setup is specific to Visual Studio; you can do whatever you want but can still follow this setup loosely.  
 
