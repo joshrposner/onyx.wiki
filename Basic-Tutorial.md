@@ -108,12 +108,12 @@ triangle.dispose();
 Now there should be a red triangle in the middle of the screen.
 
 ## 3D World
-To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer. The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D or confusing art, so let's use perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We can also just dispose of the renderer now, rather than the triangle. Don't worry about memory leaks from the renderer copying the renderable, it's all covered by the library. We also need to 'update' the camera each frame.
+To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer bound to our window that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer. The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D or confusing art, so let's use perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We can also just dispose of the renderer now, rather than the triangle. Don't worry about memory leaks from the renderer copying the renderable, it's all covered by the library. We also need to 'update' the camera each frame.
 ```cpp
 // after triangle creation
 Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
 
-Onyx::Renderer renderer(cam);
+Onyx::Renderer renderer(window, cam);
 renderer.add(triangle);
 
 // mainloop, after input handling but before rendering
