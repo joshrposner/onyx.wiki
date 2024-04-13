@@ -1,4 +1,5 @@
 # Onyx - Basic Tutorial
+### Please note - this tutorial is currently slightly outdated, some things may not work. It will be updated soon.  
 
 This is a tutorial that will help you easily get started creating projects with Onyx.  
 Before we get into the code, we need to set up our project.  
