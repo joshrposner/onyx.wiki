@@ -1,5 +1,5 @@
 # Onyx - Basic Tutorial
-### Please note - Onyx is currently still in beta/development, so anything is subject to change or be removed at any time. Some parts of the tutorial may be outdated, but it will all be up to date and stay that way after the full release.
+### Updated as of v0.7.2-beta
 
 This is a tutorial that will help you easily get started creating projects with Onyx.  
 Before we get into the code, we need to set up our project.  
@@ -10,7 +10,7 @@ The pre-compiled binaries provided are compiled on Windows with Visual Studio 20
 Create a new C++ project in Visual Studio. Again, this setup is specific to Visual Studio; you can do whatever you want but can still follow this setup loosely.  
 
 We will need to set up the proper include and library directories, and specify what libraries we will be using.  
-From the download, move/copy the include and lib directories to wherever you want in the solution. Go to the properties page for the project (make sure the dropdowns at the top are All Configurations and All Platforms), and under C/C++ > General, enter the include path in Additional Include Directories. Do the same for Additional Library Directories under Linker > General. Then, under Linker > Input, in Additional Dependencies, add `opengl32.lib`, `glfw3.lib`, `freetype.lib`, and `onyx.lib`. It is also necessary to change your configuration to Release and x64. Lastly, move the resources folder from the download to the project directory (one more than the solution directory, unless the solution and project are in the same directory). Alternatively you could move the resources folder wherever you want and specify it with `Onyx::SetResourcePath(<path>)`.
+From the download, move/copy the include and lib directories to wherever you want in the solution. Go to the properties page for the project (make sure the dropdowns at the top are All Configurations and All Platforms), and under C/C++ > General, enter the include path in Additional Include Directories. Do the same for Additional Library Directories under Linker > General. Then, under Linker > Input, in Additional Dependencies, add `opengl32.lib`, `glfw3.lib`, `freetype.lib`, and `onyx.lib`. It is also necessary to change your configuration to Release and x64. Lastly, move the resources folder from the download to the project directory (one past the solution directory, unless the solution and project are in the same directory). Alternatively you could move the resources folder wherever you want and specify it with `Onyx::SetResourcePath(<path>)` once we start coding.
 
 If you aren't using VS then you probably know what you're doing, just set the include and lib directories as I have described and link those four libraries, however you may have compiled them.  
 
@@ -20,38 +20,40 @@ Now, to test, create a source file. Include the core library, initialize it with
 
 int main()
 {
-	Onyx::ErrorHandler errorHandler(true, false);
-	Onyx::Init(errorHandler);
-	Onyx::Demo();
-	Onyx::Terminate();
+    Onyx::ErrorHandler errorHandler(true, true, false);
+    Onyx::Init(errorHandler);
+    Onyx::Demo();
+    Onyx::Terminate();
 
-	return 0;
+    return 0;
 }
 ```
 
-Hit Ctrl + F5 in Visual Studio to run the program. If everything was done right, the application should start with a demo of a spinning textured cube with some text. If it worked, congratulations! If not, try researching the errors you got.  
+Hit Ctrl + F5 in Visual Studio to run the program. If everything was done right, the application should start with a demo of a spinning car with some UI. With the basic and advanced tutorials, you will learn how to make this and then some. If it didn't compile, try researching the errors you got.  
 
-Also, there may be a bunch of PDB warnings, you can safely ignore these.  
+If you get an error that a library, specifically 'libcmt.lib,' conflicts with use of other libs, you can go to Project Properties > Linker > Input > Additional Dependencies, and add `/NODEFAULTLIB:libcmt.lib`.  
+
+Also, there may be a bunch of FreeType debug warnings, you can safely ignore these.  
 
 ## Start Coding!
 As we have seen, you can run a quick demo with the code above, but let's make something ourselves.  
 
-Include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library using that handler. (If you don't create an error handler, which you may not for production since it would be slightly faster, then you can just call Init() with no arguments.) Let's terminate the library after. All of the code from this point will come before the terminate call.
+Starting from a blank slate, include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library using that handler. (If you don't create an error handler, which you may not for production since it would be slightly faster, then you can just call Init() with no arguments.) Let's terminate the library after. All of the code from this point will come before the terminate call.
 ```cpp
-Onyx::ErrorHandler errorHandler(true, false);
+Onyx::ErrorHandler errorHandler(true, true, false);
 Onyx::Init(errorHandler);
 Onyx::Terminate();
 ```
-The first argument in the error handler constructor is whether to log errors, the second whether to throw them.  
+The first argument in the error handler constructor is whether to log warnings, the second whether to log errors, and the third whether to throw errors.    
 
 Let's also declare that we will be using Vec2 and Vec3, since it is annoying to type their full name. (You will have to include `Onyx/Math.h`.)
 ```cpp
 using Onyx::Math::Vec2, Onyx::Math::Vec3
 ```
-_Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20._
+_Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20._  
 
 ## The Window
-Now, let's create a window. We will use the Window class, so include `Onyx/Window.h`. When we create a window, we can specify the title, width, and height. We also have to initialize the window. At the end of the program, we need to dispose of the window.
+Now, let's create a window. We will use the Window class, so include `Onyx/Window.h`. When we create a window, we can specify the title, width, and height. We also have to initialize the window, and dispose it at the end.
 ```cpp
 // after Onyx initialization
 Onyx::Window window("Onyx Tutorial", 1280, 720);
@@ -66,8 +68,8 @@ Running the program now should flash a window on the screen, but it will disappe
 // in between window init and dispose
 while (window.isOpen())
 {
-	window.startRender();
-	window.endRender();
+    window.startRender();
+    window.endRender();
 }
 ```
 Now the window should stay on the screen until we close it. The background is black, though, let's spice it up. Before the mainloop, let's set the background color of the window after we initialize it. This function takes a Vec3 as its argument, consisting of RGB values ranging from 0 to 1.
@@ -88,9 +90,9 @@ Onyx::InputHandler input(window);
 // beginning of mainloop
 input.update();
 
-if (input.isKeyDown(ONYX_KEY_ESCAPE)) window.close();
+if (input.isKeyDown(Onyx::Key::Escape)) window.close();
 ```
-We use the isKeyDown method to test whether a key is currently pressed down, and to identify the key we use definitions prefixed with ONYX_KEY.  
+We use the isKeyDown method to test whether a key is currently pressed down, and to identify the key we use the `Key` enum.  
 
 Try running the program and hitting the escape key. It should close.  
 
@@ -106,7 +108,8 @@ triangle.render();
 // just after window is disposed
 triangle.dispose();
 ```
-Now there should be a red triangle in the middle of the screen.
+Now it should look something like this:  
+![Tut1](tutorial_images/Tut1.png)
 
 ## 3D World
 To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer bound to our window that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer. The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D or confusing art, so let's use perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We can also just dispose of the renderer now, rather than the triangle. Don't worry about memory leaks from the renderer copying the renderable, it's all covered by the library. We also need to 'update' the camera each frame.
