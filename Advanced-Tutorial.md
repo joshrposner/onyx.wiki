@@ -278,4 +278,186 @@ _Remember when I said: we can use a mesh that provides more data than the shader
 That's gonna be it for the renderable section. All of this knowledge may go away when we get to model loading, but I think it's good to know.  
 
 ## Model Loading
+It's time for the big guns. This section will be way shorter than the renderable section (don't worry, they all will), and way cooler.  
 
+Onyx can load an OBJ file and turn into a ModelRenderable object, and it's so easy. First, let's download a model to use. OBJ files, most of the time, come with complementary MTL (material) files to color the objects, and the sometimes come with textures as well. I've compiled this [animal model pack](https://www.cgtrader.com/free-3d-models/animals/other/lowpoly-animals-pack-e9e2d564-1080-42a0-af25-216b217c9de6) into a nice zip folder that you can download [here](https://www.mediafire.com/file/mcni6rkk2kft5ns/AnimalModels.zip/file), and extract the contents of that file into your resources/models folder.  _Make sure that you have _`Animals.obj`_ and _`Animals.mtl`_ in the resources/models folder, and a large collection of images in resources/models/AnimalTextures._  
+
+Alright, now to load a model, we use a Model class and its static `LoadOBJ` function with the filepath, which for us will be `Onyx::Resources("models/Animals.obj")`. We then create a ModelRenderable object and just give it the loaded Model object. We can do this all on one line:  
+```cpp
+Onyx::ModelRenderable animals(Onyx::Model::LoadOBJ(Onyx::Resources("models/Animals.obj")));
+```  
+Now, you can add `animals` to the renderer just like you would any other renderable. Now, make sure you still have lighting for the renderer from the first section, and run the program.  
+![Image 15](https://github.com/jopo86/onyx/blob/master/tutorial_images/15.png)  
+Voila!  
+_What Onyx is really doing here is parsing the OBJ (and MTL) file into data structures and then converting the data into the sets of vertices (positions, normals, texture coords) and indices that it can work with. 
+
+To really see the effect of lighting, let's add a keybind that will toggle lighting. The renderer, as well as many other classes, can handle toggling settings for us, so this is all we have to do (I'm going to use the L key):  
+```cpp
+// in mainloop
+if (input.isKeyDown(Onyx::Key::L)) renderer.toggleLightingEnabled();
+```  
+If you run it now, though, you may notice a problem - this lighting toggle is run every frame if the L key is pressed down, so if we hold it down for a duration longer than just 2 frames, it will be run twice and just flash for a second.  
+
+### Key Cooldowns
+Luckily, the InputHandler class has a solution: cooldowns. We can add cooldown durations (in seconds) to each and every key and/or mouse button. Here's all we have to do:  
+```cpp
+// before mainloop
+input.setKeyCooldown(Onyx::Key::L, 0.5f);
+```  
+Now, there is a 0.5 sec cooldown for the L key. If you hold it down, it perfectly illustrates the importance of lighting:  
+![Image 16](https://github.com/jopo86/onyx/blob/master/tutorial_images/16.gif)  
+
+### A Quick Tip
+When downloading OBJ and MTL files, be careful renaming them. The OBJ file references the MTL file by name, so if you change the name of the files, you need to change that reference as well - in the OBJ file, near the beginning, it will read `mtllib <name>.mtl`, and <name> must match the filename of the MTL file. Additionally, in the MTL file, make sure all texture paths are accurate. The texture that Onyx uses is the `map_Kd` variable in MTL files, so make sure the path after every `map_Kd` label is accurate (many model uploaders keep the filepaths absolute, so they are only valid on their machine. You will have to fix this often).  
+
+## UI (User Interface)  
+Apart from the text rendering, everything we've rendered has been affected by our projection and camera movement. But lots of the time we don't want that, we want UI - like buttons, menus, etc. Lucky for us, there is a UiRenderable class for just that! There are no presets for this class, however, so that's why I've saved it for the advanced tutorial - specifically after the custom renderables section. That knowledge will help us a lot here, although it's not as complicated.  
+
+All coordinates in OpenGL are 3D. OpenGL doesn't know if we want to render something as UI or not, so all positional coords are 3D, period. So, for UI, we'll just set the Z coordinate to 0. The main difference about UI rendering is that 1) the shaders used don't factor in the camera POV to render, so the object stays static on the screen, and 2) the coordinates we enter are SCREEN coordinates, not world coordinates. That means the range is (0-1280, 0-720). Let's make a little triangle UI object.  
+
+Similar to custom renderables, we define the vertices and indices first. Let's make a triangle, 300 pixels wide and tall, that will cover part of the bottom left of our screen, and make a Mesh out of it, hopefully you're good with this by now:  
+```cpp
+float vertices[] = {
+    0.0f,   0.0f,   0.0f,
+    300.0f, 0.0f,   0.0f,
+    150.0f, 300.0f, 0.0f
+};
+
+uint indices[] = {
+    0, 1, 2
+};
+
+Onyx::Mesh mesh(
+    Onyx::VertexArray(vertices, sizeof(vertices), Onyx::VertexFormat::V),
+    Onyx::IndexArray(indices, sizeof(indices))
+);
+```  
+Making a UiRenderable doesn't require explicitly defining a shader, it's done on the inside. We can either make a colored UI renderable, or a textured one. For now, we'll make it colored, and we'll use a slightly transparent orange, making the alpha value 0.5. Then, we can add it to the renderer, as usual (you can keep the animals model).  
+```cpp
+Onyx::UiRenderable triangle(mesh, Vec4::Orange(0.5f));
+// ...
+renderer.add(triangle)
+```  
+You should get this, being able to see through the triangle:  
+![Image 17](https://github.com/jopo86/onyx/blob/master/tutorial_images/17.png)  
+
+Alright, let's make a textured UI renderable now. I found some random transparent background PNG of a Santa hat, I'm gonna use that. Here's a direct download link, add the image to your resources/textures folder: [Download](https://pngimg.com/d/santa_hat_PNG10.png)  
+(I renamed it to just santaHat.png)  
+
+Alright, so we're going to redo our vertices and indices, just to make a square with some self-explanatory texture coordinates. Let's make it in the middle of the screen, and maybe 200 px wide and tall. We'll also have to change the vertex format of the mesh to VT.  
+```cpp
+float vertices[] = {
+    // positions                        // tex coords
+    1280/2 - 100, 720/2 - 100, 0,       0, 0,
+    1280/2 + 100, 720/2 - 100, 0,       1, 0,
+    1280/2 + 100, 720/2 + 100, 0,       1, 1,
+    1280/2 - 100, 720/2 + 100, 0,       0, 1
+};
+
+uint indices[] = {
+    0, 1, 2,
+    2, 3, 0
+};
+
+Onyx::Mesh mesh(
+    Onyx::VertexArray(vertices, sizeof(vertices), Onyx::VertexFormat::VT),
+    Onyx::IndexArray(indices, sizeof(indices))
+);
+```
+(1280/2, 720/2) gets the exact center of the screen, and we subtract and add 100 to get a width and height of 2(100) = 200.  
+
+Now we can just give the UiRenderable constructor a texture instead of a color:  
+```cpp
+Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/santaHat.png")));
+// make sure to add 'santaHat' to the renderer now, not 'triangle'
+```  
+![Image 18](https://github.com/jopo86/onyx/blob/master/tutorial_images/18.png)  
+I put the hat on the cow 😄  
+
+We can also transform UI renderables, and it's much friendlier since there's only (effectively) 2 axes. Let's rotate it and scale it down each frame.  
+```cpp
+// in mainloop
+santaHat.rotate(10.0f * window.getDeltaTime());
+santaHat.scale(1 - 0.2f * window.getDeltaTime());
+```
+![Image 19](https://github.com/jopo86/onyx/blob/master/tutorial_images/19.gif)  
+Uhh... that's weird. What's going on?  
+
+Well, all meshes scale and rotate around the point (0, 0), the origin (All of what I am about to say goes for 3D space also, not just UI, the origin obviously being (0, 0, 0)). Well, not exactly. They scale around the origin relative to their original vertex coordinates, but transformations don't affect their original vertex coordinates. So, if we want the hat to rotate around its center, we need to define its vertex coordinates around 0, 0, and then translate to the middle of the screen. But that's not too hard, let's do it!  
+```cpp
+// redefine vertices to be centered around 0, 0
+float vertices[] = {
+    // positions         // tex coords
+    -100, -100, 0,       0, 0,
+     100, -100, 0,       1, 0,
+     100,  100, 0,       1, 1,
+    -100,  100, 0,       0, 1
+};
+// ...
+// just after UiRenderable creation
+santaHat.translate(Vec2(1280/2, 720/2));
+```  
+![Image 20](https://github.com/jopo86/onyx/blob/master/tutorial_images/20.gif)  
+Much better.  
+
+### Texture Wrap Options
+Quick detour - we can change the way our texture behaves when our UV coordinate goes above 1. (This all also applies to 3D renderables.) Let's change all the 1's in our texture coords to 2's, and see what happens (I'm gonna remove the rotating and scaling).  
+![Image 21](https://github.com/jopo86/onyx/blob/master/tutorial_images/21.png)  
+Alright, so the default behavior is to repeat the texture. Let's take a look at the other two options, `MirroredRepeat` and `ClampToEdge`. To specify a texture wrap option other than `Repeat`, the default, we can enter a `TextureWrap` enum as the second argument to the `Texture::Load` function; we'll just start with `Repeat`. I'm gonna switch back to the container texture, but keep the variable name santaHat because I don't feel like switching it.  
+```cpp
+Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"), Onyx::TextureWrap::Repeat));
+```
+Default (`Repeat`):  
+![Image 22](https://github.com/jopo86/onyx/blob/master/tutorial_images/22.png)  
+`MirroredRepeat`:  
+![Image 23](https://github.com/jopo86/onyx/blob/master/tutorial_images/23.png)  
+`ClampToEdge`:  
+![Image 24](https://github.com/jopo86/onyx/blob/master/tutorial_images/24.png)  
+
+As you can see, `MirroredRepeat` mirrors the image (although it is hard to tell with the container), and `ClampToEdge` just extends the color of pixel on the edge of the texture. Just wanted to throw this out there, that's all.  
+
+## Behaviors
+Coming in v0.9.0  
+
+## The Error Handler
+This will be a very quick section. When we initialize the library, we have the option to give it an error handler. Recall:  
+```cpp
+Onyx::ErrorHandler errorHandler(true, true, false);
+Onyx::Init(errorHandler);
+```  
+The first argument is whether to log warnings, the second to log errors, and the third to throw errors. We're going to keep these settings for now.  
+
+### Error Messages
+We've never seen the error handler in action, so let's do it. Let's set the texture of our Santa hat to something that doesn't exist; let's just misspell container:  
+```cpp
+Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/contaner.jpg"), Onyx::TextureWrap::ClampToBorder));
+```
+Let's see what happens:  
+![Image 25](https://github.com/jopo86/onyx/blob/master/tutorial_images/25.png)  
+Nice! The handler caught the error (and our santa hat should just be a black square).  
+
+### Error Callbacks
+What if we want to handle errors our own way? Well, we can do that! An ***error callback function***, in this context, will be a void method that takes an `std::string` as its only argument:  
+```cpp
+// before main()
+void errorCallback(std::string msg)
+{
+    std::cout << "Custom Error Callback: " << msg << "\n";
+}
+```  
+Now, we can simply set the error callback for the handler, and disable normal error logging (set second arg to `false`):  
+```cpp
+Onyx::ErrorHandler errorHandler(true, false, false);
+errorHandler.setErrorCallback(errorCallback);
+Onyx::Init(errorHandler);
+```  
+
+Now, when our nonexistent file error occurs, we get this:  
+![Image 26](https://github.com/jopo86/onyx/blob/master/tutorial_images/26.png)  
+
+Obviously, we can do the same exact thing for warning callbacks.  
+
+_If you're making a game or something, and have an object oriented system, you may encounter a problem if you want to use error callbacks - the callback function has to be static, it cannot be part of a class. Let's say your game is in an _`Application`_ class. You would make a _`static void(std::string)`_ function, and set that as the error callback. That's all fine and good, but what if you want to access the application? Well, you can use the _`Onyx::SetUserPtr()`_ function. In _`Application`_, you would call _`Onyx::SetUserPtr(this)`_. Now, in your static error callback function, you can access your application object with _`Onyx::GetUserPtr()`_, you can just cast it to an _`Application`_._  
+
+## That's all!
+With all of this information, you should be comfortable enough to start using the library on your own. You could also explore the [Documention](https://github.com/jopo86/onyx/wiki/documentation), if you somehow wouldn't find that boring.
