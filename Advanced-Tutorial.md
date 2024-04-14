@@ -407,12 +407,8 @@ Alright, so the default behavior is to repeat the texture. Let's take a look at 
 ```cpp
 Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"), Onyx::TextureWrap::Repeat));
 ```
-Default (`Repeat`):  
-![Image 22](https://github.com/jopo86/onyx/blob/master/tutorial_images/22.png)  
-`MirroredRepeat`:  
-![Image 23](https://github.com/jopo86/onyx/blob/master/tutorial_images/23.png)  
-`ClampToEdge`:  
-![Image 24](https://github.com/jopo86/onyx/blob/master/tutorial_images/24.png)  
+Default (`Repeat`) / `MirroredRepeat` / `ClampToEdge`  
+![Image 22](https://github.com/jopo86/onyx/blob/master/tutorial_images/22.png)![Image 23](https://github.com/jopo86/onyx/blob/master/tutorial_images/23.png)![Image 24](https://github.com/jopo86/onyx/blob/master/tutorial_images/24.png)
 
 As you can see, `MirroredRepeat` mirrors the image (although it is hard to tell with the container), and `ClampToEdge` just extends the color of pixel on the edge of the texture. Just wanted to throw this out there, that's all.  
 
