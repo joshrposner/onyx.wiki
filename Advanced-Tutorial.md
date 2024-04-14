@@ -196,7 +196,7 @@ renderer.add(tetrahedral);
 
 Now run the program, let's see what we've got!  
 ![Image 11](https://github.com/jopo86/onyx/blob/master/tutorial_images/11.png)  
-Well, it's kinda just a blob, even worse then the cube. We could add some normal vectors, but that would be too mathy. Instead, we're going to render in ***wireframe*** mode, which will show us the outlines of our triangles. All we have to do is use the renderer's static `SetWireframe` function:  
+Well, it's kinda just a blob, even worse then the cube. We could add some normal vectors so there is lighting, but that would be too mathy. Instead, we're going to render in ***wireframe*** mode, which will show us the outlines of our triangles. All we have to do is use the renderer's static `SetWireframe` function:  
 ```cpp
 Onyx::Renderer::SetWireframe(true);
 ```  
