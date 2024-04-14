@@ -311,7 +311,7 @@ Onyx::TextRenderer::EndRender();
 Running the program should yield this:  
 ![Image 5](https://github.com/jopo86/onyx/blob/master/tutorial_images/05.png)  
 
-Now, let's have it tell us something useful. Let's make an FPS counter (FPS is handled by the window, you can use window.getFPS()), this time on the top left of the screen. However, while the top left would be (0, 720), the coordinate you enter is the bottom left of the text that is rendered, so we need to lower it - specifically by the size of the text. Let's also add a little bit of padding (distance from edge) so it looks nicer, maybe 20 pixels. So the coordinates of our text will be (20, 720 - fontSize - 20). I'm going to make it a nice cyan color this time, to go well with the background. _You may need to include `string` to get the to_string function.
+Now, let's have it tell us something useful. Let's make an FPS counter (FPS is handled by the window, you can use window.getFPS()), this time on the top left of the screen. However, while the top left would be (0, 720), the coordinate you enter is the bottom left of the text that is rendered, so we need to lower it - specifically by the size of the text. Let's also add a little bit of padding (distance from edge) so it looks nicer, maybe 20 pixels. So the coordinates of our text will be (20, 720 - fontSize - 20). I'm going to make it a nice cyan color this time, to go well with the background. _You may need to include _`string`_ to get the _`to_string`_ function._
 ```cpp
 Onyx::TextRenderer::StartRender();
 textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(0.0f, 720.0f - roboto.getSize()), Vec3(0.0f, 1.0f, 1.0f));
@@ -323,15 +323,15 @@ It is a little further from the top than it is from the left, so feel free to ad
 
 Now, let's make some smaller text below it. Earlier I said that a new font needs to be created for a different size, but this isn't entirely true. We can actually add a scale argument to the render() function in the text renderer. This works perfectly fine for making text smaller, but if you're making it bigger it can get pixelated. So, the ideal solution is to make the font size larger than you will ever need, and then scale it to your needs.  
 
-Below the FPS counter, I'm going to make some text that displays the coordinates of the camera. Let's make it a lot smaller, maybe a scale of 0.5. I'm also going to make the FPS counter a bit smaller and closer to the top. The position of the coordinates should just be a bit lower than the FPS counter. Multiplying the font size by 1.6 seems to look nice - it's all just preference and playing around with it until it feels right.
+Below the FPS counter, I'm going to make some text that displays the coordinates of the camera. Let's make it a lot smaller, maybe a scale of 0.5. I'm also going to make the FPS counter a bit smaller and closer to the top. The position of the coordinates should just be a bit lower than the FPS counter. Multiplying the font size by 1.6 seems to look nice - it's all just preference and playing around with it until it feels right. The third argument, if a float, sets the scale of the text. We can also use what's called the ***buffer height*** of the window - the height of the actual rendering part of the window. On Windows it doesn't seem to be different than the normal height of the window, but this may be different on other platforms. Anyways, instead of hardcoding 720, let's use `window.getBufferHeight()`. That way, our text will still be in the same spot if the window resizes. _Try _`window.setFullscreen()`_ to see this in action!_
 ```cpp
 // in between text renderer StartRender and EndRender
-textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, 720.0f - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
+textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
 textRenderer.render(
 	"XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " + 
 	std::to_string((int)cam.getPosition().getY()) + ", " + 
 	std::to_string((int)cam.getPosition().getZ()) + ")",
-	Vec2(20.0f, 720.0f - roboto.getSize() * 1.6f - 7.0f), 0.5f,
+	Vec2(20.0f, window.getBufferHeight() - roboto.getSize() * 1.6f - 7.0f), 0.5f,
 	Vec3(1.0f, 1.0f, 1.0f)
 );
 ```
@@ -405,12 +405,12 @@ int main()
         renderer.render();
 
         Onyx::TextRenderer::StartRender();
-        textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, 720.0f - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
+        textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
         textRenderer.render(
             "XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " +
             std::to_string((int)cam.getPosition().getY()) + ", " +
             std::to_string((int)cam.getPosition().getZ()) + ")",
-            Vec2(20.0f, 720.0f - roboto.getSize() * 1.6f - 7.0f), 0.5f,
+            Vec2(20.0f, window.getBufferHeight() - roboto.getSize() * 1.6f - 7.0f), 0.5f,
             Vec3(1.0f, 1.0f, 1.0f)
         );
         Onyx::TextRenderer::EndRender();
