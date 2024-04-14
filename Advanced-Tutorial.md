@@ -289,7 +289,7 @@ Onyx::ModelRenderable animals(Onyx::Model::LoadOBJ(Onyx::Resources("models/Anima
 Now, you can add `animals` to the renderer just like you would any other renderable. Now, make sure you still have lighting for the renderer from the first section, and run the program.  
 ![Image 15](https://github.com/jopo86/onyx/blob/master/tutorial_images/15.png)  
 Voila!  
-_What Onyx is really doing here is parsing the OBJ (and MTL) file into data structures and then converting the data into the sets of vertices (positions, normals, texture coords) and indices that it can work with. 
+_What Onyx is really doing here is parsing the OBJ (and MTL) file into data structures and then converting the data into the sets of vertices (positions, normals, texture coords) and indices that it can work with._  
 
 To really see the effect of lighting, let's add a keybind that will toggle lighting. The renderer, as well as many other classes, can handle toggling settings for us, so this is all we have to do (I'm going to use the L key):  
 ```cpp
