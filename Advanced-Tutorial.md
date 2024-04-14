@@ -104,7 +104,7 @@ Onyx::Lighting lighting(Vec3(1.0f, 1.0f, 1.0f), 0.3f, Vec3(0.2f, -1.0f, -0.3f));
 Onyx::Renderer renderer(window, cam, lighting);
 ```  
 If you move a little to the right after starting the program, you should see this:  
-![Image 8](https://github.com/jopo86/onyx/blob/master/tutorial_images/08.png)
+![Image 8](https://github.com/jopo86/onyx/blob/master/tutorial_images/08.png)  
 Now it actually looks like a cube!  
 
 Just for fun, let's put the texture back on the cube, and maybe make the light color change over time. `Onyx::GetTime()` gives us the time in seconds since the window was initialized, so we can take the sine and cosine of the time for some color changing results.    
