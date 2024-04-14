@@ -413,7 +413,7 @@ Default (`Repeat`) / `MirroredRepeat` / `ClampToEdge`
 As you can see, `MirroredRepeat` mirrors the image (although it is hard to tell with the container), and `ClampToEdge` just extends the color of pixel on the edge of the texture. Just wanted to throw this out there, that's all.  
 
 ## Behaviors
-Coming in v0.9.0  
+Coming in v0.8.0  
 
 ## The Error Handler
 This will be a very quick section. When we initialize the library, we have the option to give it an error handler. Recall:  
