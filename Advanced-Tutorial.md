@@ -253,10 +253,10 @@ And, if you turned wireframe off, you should get this:
 Let's spice it up one last time - we can assign colors to each vertex along with these texture coordinates! Let's assign red to the bottom-left of the base, yellow to the bottom-right, green to the middle-top, and blue to the top of the whole thing (the 4th value will always be 1.0f, that's just the opacity):  
 ```cpp
 float vertices[] = {
-    // positions            // texture coords
-    -1.0f, 0.0f, -1.0f,     1.0f, 0.0f, 0.0f, 1.0f,    0.0f, 0.0f,
-     1.0f, 0.0f, -1.0f,     1.0f, 1.0f, 0.0f, 1.0f,    1.0f, 0.0f,
-     0.0f, 0.0f,  1.0f,     0.0f, 1.0f, 0.0f, 1.0f,    0.5f, 1.0f,
+    // positions            // colors                   // texture coords
+    -1.0f, 0.0f, -1.0f,     1.0f, 0.0f, 0.0f, 1.0f,     0.0f, 0.0f,
+     1.0f, 0.0f, -1.0f,     1.0f, 1.0f, 0.0f, 1.0f,     1.0f, 0.0f,
+     0.0f, 0.0f,  1.0f,     0.0f, 1.0f, 0.0f, 1.0f,     0.5f, 1.0f,
 
     -1.0f, 0.0f, -1.0f,     1.0f, 0.0f, 0.0f, 1.0f,     0.0f, 0.0f,
      1.0f, 0.0f, -1.0f,     1.0f, 1.0f, 0.0f, 1.0f,     1.0f, 0.0f,
