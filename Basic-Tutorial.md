@@ -405,12 +405,12 @@ int main()
         renderer.render();
 
         Onyx::TextRenderer::StartRender();
-        textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, 720.0f - 48 - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
+        textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, 720.0f - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
         textRenderer.render(
             "XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " +
             std::to_string((int)cam.getPosition().getY()) + ", " +
             std::to_string((int)cam.getPosition().getZ()) + ")",
-            Vec2(20.0f, 720.0f - 48 * 1.6f - 7.0f), 0.5f,
+            Vec2(20.0f, 720.0f - roboto.getSize() * 1.6f - 7.0f), 0.5f,
             Vec3(1.0f, 1.0f, 1.0f)
         );
         Onyx::TextRenderer::EndRender();
