@@ -107,16 +107,19 @@ If you move a little to the right after starting the program, you should see thi
 ![Image 8](https://github.com/jopo86/onyx/blob/master/tutorial_images/08.png)  
 Now it actually looks like a cube!  
 
-Just for fun, let's put the texture back on the cube, and maybe make the light color change over time. `Onyx::GetTime()` gives us the time in seconds since the window was initialized, so we can take the sine and cosine of the time for some color changing results.    
+Just for fun, let's put the texture back on the cube, and maybe make the light color change over time. `Onyx::GetTime()` gives us the time in seconds since the window was initialized, so we can use some trig on the time for some color changing results. To actually update the renderer's lighting, we need to call `refreshLighting()` on it.    
 ```cpp
 // replace cube creation
 Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
 Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, container);
 
 // in mainloop
-float sinTime = sin(Onyx::GetTime());
-lighting.setColor(Vec3(sinTime * 2.0f, sinTime * 0.7f, sinTime * 1.3f));
+lighting.setColor(Vec3(std::max(sin(Onyx::GetTime()) * 2.0f, 0.5), std::max(cos(Onyx::GetTime()) * 0.7f, 0.5), std::max(tan(Onyx::GetTime()) * 1.3f, 0.5)));
+renderer.refreshLighting();
 ```
-You should see some wacky results from this.  
+_Here's the reason we need to refresh the lighting: Onyx tries to save some performance by not updating the shader variables of renderables every frame, instead it only updates them when it needs to - in this case: when setLighting() is called, the shader variables relating to lighting of all renderables are updated to the new lighting, and when a renderable is added to the renderer, the shader variables relating to lighting of just that renderable are updated to the current lighting. However, in cases like this, we may need to override this behavior, and so the renderer provides the refreshLighting() function to do so._  
+
+You should see some wacky results from this:  
+![Image 9](https://github.com/jopo86/onyx/blob/master/tutorial_images/09.gif)  
 
 ## Custom Renderables
