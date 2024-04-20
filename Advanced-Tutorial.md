@@ -155,7 +155,7 @@ If the renderable doesn't have a texture, then it doesn't use a shader that uses
 Let's make a ***tetrahedral***. It sounds fancy, it's really just a shape made from 4 points - 3 points specifying the base triangle, and one point on the top. From this, we get a base triangle and 3 side triangles.  
 ![Image 10](https://github.com/jopo86/onyx/blob/master/tutorial_images/10.jpg)
 
-Let's make the 3 points for our base. It will change on the X and Z axes, and stay constant on the Y axis, since it is flat. Or XZ coordinates, to center around the 0, 0 origin, should be: (-1, -1), (1, -1), (0, 1). Make sense? Then, our top coordinate will just be in the center of the XZ plane and our Y coordinate will be 1. So, our 3D XYZ positional coordinates are as follows: (-1, 0, -1), (1, 0, -1), (0, 0, 1), (0, 1, 0). Let's make an array of vertices to show this:  
+Let's make the 3 points for our base. It will change on the X and Z axes, and stay constant on the Y axis, since it is flat. Our XZ coordinates, to center around the 0, 0 origin, should be: (-1, -1), (1, -1), (0, 1). Make sense? Then, our top coordinate will just be in the center of the XZ plane and our Y coordinate will be 1. So, our 3D XYZ positional coordinates are as follows: (-1, 0, -1), (1, 0, -1), (0, 0, 1), (0, 1, 0). Let's make an array of vertices to show this:  
 ```cpp
 float vertices[] = {
     -1.0f, 0.0f, -1.0f,
