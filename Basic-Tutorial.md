@@ -53,10 +53,10 @@ using Onyx::Math::Vec2, Onyx::Math::Vec3
 _Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20._  
 
 ## The Window
-Now, let's create a window. We will use the Window class, so include `Onyx/Window.h`. When we create a window, we can specify the title, width, and height. We also have to initialize the window, and dispose it at the end.
+Now, let's create a window. We will use the `Window` class, so include `Onyx/Window.h`. When we create a window, we pass it a `WindowProperties` struct (simply because there are many window properties that we can customize, and it would be annoying to have like 15 constructor arguments). We can look into all the window properties later, but for now we will just set the title, width, and height of the window.
 ```cpp
 // after Onyx initialization
-Onyx::Window window("Onyx Tutorial", 1280, 720);
+Onyx::Window window(Onyx::WindowProperties{ .title = "Onyx Window", .width = 1280, .height = 720 });
 window.init();
 
 // at the end of the program, just before Onyx termination
