@@ -1,5 +1,5 @@
 # Onyx - Basic Tutorial
-### Updated as of v0.7.2-beta
+### Updated as of v0.9.4-beta
 
 This is a tutorial that will help you easily get started creating projects with Onyx.  
 Before we get into the code, we need to set up our project.  
@@ -20,7 +20,7 @@ Now, to test, create a source file. Include the core library, initialize it with
 
 int main()
 {
-    Onyx::ErrorHandler errorHandler(true, true, false);
+    Onyx::ErrorHandler errorHandler(true, true);
     Onyx::Init(errorHandler);
     Onyx::Demo();
     Onyx::Terminate();
@@ -40,23 +40,29 @@ As we have seen, you can run a quick demo with the code above, but let's make so
 
 Starting from a blank slate, include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library using that handler. (If you don't create an error handler, which you may not for production since it would be slightly faster, then you can just call Init() with no arguments.) Let's terminate the library after. All of the code from this point will come before the terminate call.
 ```cpp
-Onyx::ErrorHandler errorHandler(true, true, false);
+Onyx::ErrorHandler errorHandler(true, true);
 Onyx::Init(errorHandler);
 Onyx::Terminate();
 ```
-The first argument in the error handler constructor is whether to log warnings, the second whether to log errors, and the third whether to throw errors.    
+The first argument in the error handler constructor is whether to log warnings, and the second is whether to log errors. You may also add a third argument for the minimum warning severity - use the `Onyx::Warning::Severity` enum class. If you leave it blank, it will log all warnings, which is ideal for development purposes.
 
-Let's also declare that we will be using Vec2 and Vec3, since it is annoying to type their full name. (You will have to include `Onyx/Math.h`.)
+Let's also declare that we will be using Vec2, Vec3, and Vec4, since it is annoying to type their full name. (You will have to include `Onyx/Math.h`.)
 ```cpp
-using Onyx::Math::Vec2, Onyx::Math::Vec3
+using Onyx::Math::Vec2, Onyx::Math::Vec3, Onyx::Math::Vec4
 ```
 _Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20._  
 
 ## The Window
-Now, let's create a window. We will use the `Window` class, so include `Onyx/Window.h`. When we create a window, we pass it a `WindowProperties` struct (simply because there are many window properties that we can customize, and it would be annoying to have like 15 constructor arguments). We can look into all the window properties later, but for now we will just set the title, width, and height of the window.
+Now, let's create a window. We will use the `Window` class, so include `Onyx/Window.h`. When we create a window, we pass it a `WindowProperties` struct (simply because there are many window properties that we can customize, and it would be annoying to have like 15 constructor arguments). We can look into all the window properties later, but for now we will just set the title, width, and height of the window. We need to initialize the window after creating it (which initializes OpenGL), and dispose it before the program ends.  
 ```cpp
 // after Onyx initialization
-Onyx::Window window(Onyx::WindowProperties{ .title = "Onyx Window", .width = 1280, .height = 720 });
+Onyx::Window window(
+    Onyx::WindowProperties{ 
+        .title = "Onyx Tutorial", 
+        .width = 1280, 
+        .height = 720
+    }
+);
 window.init();
 
 // at the end of the program, just before Onyx termination
@@ -72,10 +78,17 @@ while (window.isOpen())
     window.endRender();
 }
 ```
-Now the window should stay on the screen until we close it. The background is black, though, let's spice it up. Before the mainloop, let's set the background color of the window after we initialize it. This function takes a Vec3 as its argument, consisting of RGB values ranging from 0 to 1.
+Now the window should stay on the screen until we close it. The background is black, though, let's spice it up - let's add a background color to the window properties. Colors are represented as a Vec3, where the 3 components are RGB values ranging from 0-1.
 ```cpp
-// after window init, before mainloop
-window.setBackgroundColor(Vec3(0.0f, 0.2f, 0.4f));
+// replace window creation
+Onyx::Window window(
+    Onyx::WindowProperties{ 
+        .title = "Onyx Tutorial", 
+        .width = 1280, 
+        .height = 720,
+        .backgroundColor = Vec3(0.0f, 0.2f, 0.4f)
+    }
+);
 ```
 This should set the background to a nice blue color. Obviously, you can set it to whatever you want.  
 
@@ -92,15 +105,15 @@ input.update();
 
 if (input.isKeyDown(Onyx::Key::Escape)) window.close();
 ```
-We use the isKeyDown method to test whether a key is currently pressed down, and to identify the key we use the `Key` enum.  
+We use the isKeyDown method to test whether a key is currently pressed down, and to identify the key we use the `Onyx::Key` enum.  
 
 Try running the program and hitting the escape key. It should close.  
 
 ## Rendering
-Let's render something! To do this, we create ***renderables*** and render them in between the start and end render calls. Onyx has renderable presets that we can use to start. Let's include `Onyx/RenderablePresets.h` and create a colored triangle renderable with a side length of 1 and a red color. Then, let's render it in the mainloop. We also need to dispose of the renderable before the program exits.
+Let's render something! To do this, we create ***renderables*** and render them in between the start and end render calls. Onyx has some presets that we can use to start. There are several classes in Onyx with presets, found as static functions of the class. Let's include `Onyx/Renderable.h` and create a colored triangle renderable with a side length of 1 and a red color. Then, let's render it in the mainloop. We also need to dispose of the renderable before the program exits.
 ```cpp
 // after window and input handler creation
-Onyx::Renderable triangle = Onyx::RenderablePresets::ColoredTriangle(1.0f, Vec3(1.0f, 0.0f, 0.0f));
+Onyx::Renderable triangle = Onyx::Renderable::ColoredTriangle(1.0f, Vec3(1.0f, 0.0f, 0.0f));
 
 // in between start and end render calls in mainloop
 triangle.render();
@@ -123,10 +136,10 @@ renderer.add(triangle);
 // mainloop, after input handling but before rendering
 cam.update();
 
-// between start and end render calls
+// between start and end render calls (replace triangle.render())
 renderer.render()
 
-// after window disposal
+// after window disposal (replace triangle.dispose())
 renderer.dispose()
 ``` 
 The camera needs to know whether we want perspective projection, in which further objects appear smaller, or orthographic projection, in which they don't. Orthographic is used for 2D renders or confusing art, so we want perspective, with a field of view of 60 degrees (the first argument). The second two arguments are just the screen dimensions. We also just dispose of the renderer now, rather than the triangle. Don't worry about memory issues from the renderer copying the renderable, it all makes sense and works behind the scenes. We also need to 'update' the camera each frame.  
@@ -134,12 +147,12 @@ The camera needs to know whether we want perspective projection, in which furthe
 If you run the program now, you'll see... nothing! Don't worry, this is because the camera is inside of our triangle. Let's translate (change position) it backwards a bit.
 ```cpp
 // after cam creation
-cam.translateFB(-2.0f);
+cam.translateFB(-2.0f); // FB = forward/backward
 ```
 Now, we can see the triangle again:
 ![Image 2](https://github.com/jopo86/onyx/blob/master/tutorial_images/02.png)  
 
-You may notice that its size has changed a bit. This is because, with our camera, the side lengths of the triangle are now truly 1 unit each - before they were 1 times a percentage of the screen width or height, so it was wider than it was tall.  
+You may notice that its proportions have changed a bit. This is because, with our camera, the side lengths of the triangle are now truly 1 unit each - before they were 1 times a percentage of the screen width or height, so it was wider than it was tall.  
 
 Now, let's actually add some camera controls so we can move around in our (seemingly not) 3D world. We'll use the input handler to test for the traditional movement controls (WASD), and use some camera functions to move it around. We'll then rotate the camera by the mouse deltas (delta means change, in this context, since the last frame).  
 ```cpp
@@ -156,9 +169,9 @@ cam.rotate(input.getMouseDeltas().getX(), input.getMouseDeltas().getY());
 
 Again, if all this FB/LR/UD stuff is confusing (you can probably figure it out though), you can hover over the functions in most IDEs to get documentation.  
 
-Now, we should be able to move around in our 3D world using WASD, space to go up, c to go down (you can change these binds, obviously), and mouse to look around. But there's two problems, one of which you may have heard of if you've worked with graphics programming before. We move a static amount every frame, which makes it so the movements will be much more drastic if the frame rate is higher. We can fix this by multiplying values used every frame by the time since the last frame - the ***delta time***. This calculation is covered by the window class. Multiply all 1.0f by `window.getDeltaTime()`. We don't need to do this with mouse deltas, though, since they ALREADY are changes since the last frame, as long as input.update() is called each frame. The second problem is that the mouse pointer is still there, and if it starts off the screen and transitions onto it, there is jump. So let's lock the cursor to avoid this before the mainloop with `input.setCursorLock(true)`.
+Now, we should be able to move around in our 3D world using WASD, space to go up, c to go down (you can change these binds, obviously), and mouse to look around. But there's two problems, one of which you may have heard of if you've worked with graphics programming before. We move a static amount every frame, which makes it so the movements will be much more drastic if the frame rate is higher. We can fix this by multiplying values used every frame by the time since the last frame - the ***delta time***. This calculation is covered by the window class. Multiply all 1.0f by `window.getDeltaTime()`. We don't need to do this with mouse deltas, though, since they _already are_ changes since the last frame, as long as input.update() is called each frame. The second problem is that the mouse pointer is still there, and if it starts off the screen and transitions onto it, there is jump. So let's lock the cursor to avoid this before the mainloop with `input.setCursorLock(true)`.
 
-Now, movement is pretty slow and sensitivity is pretty fast, so let's make some constants for the camera speed and sensitivity and multiply them as well. To make sensitivity look nice on a scale of 1-100 or something, like it usually is in games, we'll multiply by .005 (just an arbitrary, nice number that works) and then by the sensitivity. I like a speed of 4 and a sensitivity of 50:
+Now, movement is pretty slow and sensitivity is pretty fast, so let's make some constants for the camera speed and sensitivity and multiply them as well. To make sensitivity look nice on a scale of 1-100 or something, like it usually is in games, we'll divide it by 200 (just an arbitrary, nice number that works) and then by the sensitivity. I like a speed of 4 and a sensitivity of 50:
 ```cpp
 // before mainloop
 const float CAM_SPEED = 4.0f;
@@ -172,7 +185,7 @@ if (input.isKeyDown(Onyx::Key::D))      cam.translateLR( CAM_SPEED * window.getD
 if (input.isKeyDown(Onyx::Key::Space))  cam.translateUD( CAM_SPEED * window.getDeltaTime());
 if (input.isKeyDown(Onyx::Key::C))      cam.translateUD(-CAM_SPEED * window.getDeltaTime());
 
-cam.rotate(input.getMouseDeltas().getX() * 0.005f * CAM_SENS, input.getMouseDeltas().getY() * 0.005f * CAM_SENS);
+cam.rotate(input.getMouseDeltas().getX() / 200.0f * CAM_SENS, input.getMouseDeltas().getY() / 200.0f * CAM_SENS);
 ```
 _The 1.0f's were deleted because multiplying by 1 doesn't do anything, that's all._
 
@@ -180,7 +193,7 @@ Now our 3D scene should have some smooth movement controls.
 Let's change our boring triangle to a cube to complement our newfound third dimension:
 ```cpp
 // replace triangle creation
-Onyx::Renderable cube = Onyx::RenderablePresets::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0f));
+Onyx::Renderable cube = Onyx::Renderable::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0f));
 // ...
 renderer.add(cube);
 ```
@@ -194,7 +207,7 @@ Here's all the source code up to this point:
 #include <Onyx/Math.h>
 #include <Onyx/Window.h>
 #include <Onyx/InputHandler.h>
-#include <Onyx/RenderablePresets.h>
+#include <Onyx/Renderable.h>
 #include <Onyx/Renderer.h>
 #include <Onyx/Camera.h>
 
@@ -202,16 +215,22 @@ using Onyx::Math::Vec2, Onyx::Math::Vec3;
 
 int main()
 {
-    Onyx::ErrorHandler errorHandler(true, true, false);
+    Onyx::ErrorHandler errorHandler(true, true);
     Onyx::Init(errorHandler);
 
-    Onyx::Window window("Onyx Tutorial", 1280, 720);
+    Onyx::Window window(
+        Onyx::WindowProperties{ 
+            .title = "Onyx Tutorial", 
+            .width = 1280, 
+            .height = 720,
+            .backgroundColor = Vec3(0.0f, 0.2f, 0.4f)
+        }
+    );
     window.init();
-    window.setBackgroundColor(Vec3(0.0f, 0.2f, 0.4f));
 
     Onyx::InputHandler input(window);
 
-    Onyx::Renderable cube = Onyx::RenderablePresets::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0f));
+    Onyx::Renderable cube = Onyx::Renderable::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0f));
 
     Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
     cam.translateFB(-2.0f);
@@ -237,7 +256,7 @@ int main()
         if (input.isKeyDown(Onyx::Key::Space))  cam.translateUD( CAM_SPEED * window.getDeltaTime());
         if (input.isKeyDown(Onyx::Key::C))      cam.translateUD(-CAM_SPEED * window.getDeltaTime());
 
-        cam.rotate(input.getMouseDeltas().getX() * 0.005f * CAM_SENS, input.getMouseDeltas().getY() * 0.005f * CAM_SENS);
+        cam.rotate(input.getMouseDeltas().getX() / 200.0f * CAM_SENS, input.getMouseDeltas().getY() / 200.0f * CAM_SENS);
 
         cam.update();
 
@@ -259,123 +278,111 @@ int main()
 We can translate (position), rotate, and scale renderables, and it's very simple. Let's rotate the cube a little each frame, multiplying by the delta time again so it isn't frame rate dependent. 20 looks nice.
 ```cpp
 // in mainloop
-cube.rotate(20.0f * window.getDeltaTime(), Vec3(1, 1, 1));
+cube.rotate(Vec3(20.0f * window.getDeltaTime()));
 ```
-That Vec3 looks random. It's a _mask_ for the rotation - it essentially just turns on/off the rotation for each axis. 1 is on, 0 is off, so if we only wanted to rotate around the y axis, we would put Vec3(0, 1, 0).  
-_You can also just put Vec3(1), this sets all values to 1. You can even just put 1, C++ will auto-construct a Vec3(1)!_  
+The vector we pass is a vector containing the rotation angles around each axis. The key here is AROUND each axis - if you want something rotate horizontally, meaning on the XZ plane, you rotate around the Y axis. Rotating on the YZ plane = X axis rotation, and you can probably guess how you rotate on the XY plane. Here, we are rotating 20 * deltaTime degrees around all axes (the single argument constructor for a vector sets all values to that argument).  
 
 You can also translate and scale renderables. Let's make the cube travel to the right and get smaller as time goes on, just for fun.  
-Because of how the math works, the order of transformations matters - we first scale, then rotate, then translate.
 ```cpp
 // in mainloop
-cube.scale(1.0f - 0.1f * window.getDeltaTime());
-cube.rotate(20.0f * window.getDeltaTime(), Vec3(1, 1, 1));
-cube.translate(Vec3(1.0f * window.getDeltaTime(), 0.0f, 0.0f));
+cube.translate(Vec3(0.5f * window.getDeltaTime(), 0.0f, 0.0f));
+cube.rotate(Vec3(20.0f * window.getDeltaTime()));
+cube.scale(1 - 0.1f * window.getDeltaTime());
 ```
+Translation, unlike rotation, is easy to think about - it's just the movement on each axis.  
 Scale is a multiplier based on the current scale. So, if we scale by 0.999 every frame, it will slowly get smaller. To incorporate this with delta time, we take 1 and subtract a small amount multiplied by delta time.  
-
-You also may notice that it's not actually just traveling to the right. When we rotate an object, we rotate its local axes too, so the x axis that we are translating on is actually rotating with the object. This makes it travel in some sort of spiral, if you follow it around for a bit or go above it.  
-
-You may also notice, if you follow it around for a bit, that you seem to get faster. That confused me also, but I realized it's just because the cube is getting smaller. I'm gonna remove that scaling and translating though, it will just be annoying in the future.  
+I'm gonna remove the translation and scaling, though, because it will just be annoying in the future.  
 
 ## Textures
 Enough of that boring red color on our cube! Let's make it look like a wooden container. In the resources folder from the download, there is an image that we can use.  
 
 To create a texture, we use the static Load() function that takes a filepath in the Texture class, and the Onyx::Resources() function to generate a file path relative to the resource path. Let's create a Texture object from `textures/container.jpg` in the resources folder. We can then attach it to the renderable using the TexturedCube preset.  
 ```cpp
-// replace renderable creation with this
+// replace renderable creation
 Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
-Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, container);
+Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 ```
 Now the cube should look like a container:  
 ![Image 4](https://github.com/jopo86/onyx/blob/master/tutorial_images/04.png)  
 
 ## Text Rendering
-The last thing we are going to cover in the basic tutorial is text rendering. To render text, all we need is a TextRenderer object and a Font object. Unlike the Renderer, the TextRenderer object does not take TextRenderables and render all of them when render() is called. Rather, render() is called with arguments specifying the text and text color, and the renderable is created on the fly.  
-
-Let's include `Onyx/TextRenderer.h` and create a text renderer, which needs a reference to the window. _You may be wondering why so many things need a reference to the window. It's not because the window **owns** them or anything, it's because they do depend on the size of the window, so they need to know when the window is resized. Passing the window to these objects' constructors actually gives the window a pointer to that object so that the window can change necessary values in that object when it is resized, and then the object can forget about the window forever, which is why earlier I said the renderer needs a reference to the window and the camera even though the camera was given a reference to the window - because the camera 'forgot' about the window. Alright, enough smart talk._ Let's create a Font object through its static Load() function (all objects created from files are created using a static Load function) using `fonts/Roboto/Roboto-Bold.ttf` in the resources folder and size 48 (yes, we need to create a new font to use a different size, more on that soon), and set the font of the text renderer to it.
+The last thing we are going to cover in the basic tutorial is text rendering. To render text, we use a different type of renderable - a `TextRenderable`. Before we create one, though we need to create a font. In the resources/fonts folder, the Roboto font is installed. Let's include `Onyx/TextRenderable.h` and load the font in, passing the filepath and font size.  
 ```cpp
 // before mainloop
-Onyx::TextRenderer textRenderer(window);
-Onyx::Font roboto(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
-textRenderer.setFont(roboto);
+Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
 ```
+You may initially see it as a problem that each font needs its own size, but this does not at all mean we have to create different fonts for each size. You can, but you can also just scale `TextRenderable`s similarly to normal renderables.  
 
-Now, let's render some text. The text renderer has its own (static) StartRender and EndRender functions. They technically aren't necessary, but they solve an error where text may be rendered behind other objects if they are close enough. Also, if you use one, you have to use the other. So, let's call those methods, and in between them, let's write Hello World in a red color. We're going to render it on the bottom left of the screen, which would be (0, 0).
+Now, let's create a `TextRenderable` that says "Hello, World!" in a red color. This time, the color will be a Vec4, with the fourth value representing the alpha (opacity) value, also ranging from 0-1. I presume you get how to make colors now, so we can cheat and use some color presets of vectors now.  
 ```cpp
-// in between window startRender and endRender
-Onyx::TextRenderer::StartRender();
-textRenderer.render("Hello, World!", Vec2(0.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f));
-Onyx::TextRenderer::EndRender();
+// after font creation
+Onyx::TextRenderable hello("Hello, World!", roboto, Vec4::Red());
+// ...
+renderer.add(hello);
 ```
 Running the program should yield this:  
 ![Image 5](https://github.com/jopo86/onyx/blob/master/tutorial_images/05.png)  
 
-Now, let's have it tell us something useful. Let's make an FPS counter (FPS is handled by the window, you can use window.getFPS()), this time on the top left of the screen. However, while the top left would be (0, 720), the coordinate you enter is the bottom left of the text that is rendered, so we need to lower it - specifically by the size of the text. Let's also add a little bit of padding (distance from edge) so it looks nicer, maybe 20 pixels. So the coordinates of our text will be (20, 720 - fontSize - 20). I'm going to make it a nice cyan color this time, to go well with the background. _You may need to include _`string`_ to get the _`to_string`_ function._
+Now, let's have it tell us something useful. Let's make an FPS counter, this time on the top left of the screen. However, while the top left would be (0, 720), the coordinate you enter is the bottom left of the text that is rendered, so we need to lower it - specifically by the size of the text. Let's also add a little bit of padding (distance from edge) so it looks nicer, maybe 20 pixels. So the coordinates of our text will be (20, 720 - font size - 20). I'm going to make it a cyan color this time, to go well with the background.  
 ```cpp
-Onyx::TextRenderer::StartRender();
-textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(0.0f, 720.0f - roboto.getSize()), Vec3(0.0f, 1.0f, 1.0f));
-Onyx::TextRenderer::EndRender();
+Onyx::TextRenderable fpsCounter("FPS: 0", roboto, Vec4::Cyan());
+fpsCounter.setPosition(Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 20.0f));
+//...
+renderer.add(fpsCounter);
 ```
+We have to update the text each frame to display the FPS. We can get the FPS with `window.getFPS()`, which works as long as we are correctly calling `window.startRender()` and `window.endRender(0)` each frame.  
+```cpp
+// in mainloop
+fpsCounter.setText("FPS: " + std::to_string(window.getFPS())); // may need to #include <string> to get std::to_string
+```
+Note that setting the text of a text renderable is a costly function performance-wise, because the mesh of each character needs to be regenerated. Only change the text (and/or font) of a text renderable if necessary, like right now.  
+
 Now we should have a nice FPS counter on the top of the screen.  
 ![Image 6](https://github.com/jopo86/onyx/blob/master/tutorial_images/06.png)  
 It is a little further from the top than it is from the left, so feel free to adjust the positioning; lowering it by the size of the text doesn't seem to be a perfect solution.  
 
-Now, let's make some smaller text below it. Earlier I said that a new font needs to be created for a different size, but this isn't entirely true. We can actually add a scale argument to the render() function in the text renderer. This works perfectly fine for making text smaller, but if you're making it bigger it can get pixelated. So, the ideal solution is to make the font size larger than you will ever need, and then scale it to your needs.  
-
-Below the FPS counter, I'm going to make some text that displays the coordinates of the camera. Let's make it a lot smaller, maybe a scale of 0.5. I'm also going to make the FPS counter a bit smaller and closer to the top. The position of the coordinates should just be a bit lower than the FPS counter. Multiplying the font size by 1.6 seems to look nice - it's all just preference and playing around with it until it feels right. The third argument, if a float, sets the scale of the text. We can also use what's called the ***buffer height*** of the window - the height of the actual rendering part of the window. On Windows it doesn't seem to be different than the normal height of the window, but this may be different on other platforms. Anyways, instead of hardcoding 720, let's use `window.getBufferHeight()`. That way, our text will still be in the same spot if the window resizes. _Try _`window.setFullscreen()`_ to see this in action!_
-```cpp
-// in between text renderer StartRender and EndRender
-textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
-textRenderer.render(
-	"XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " + 
-	std::to_string((int)cam.getPosition().getY()) + ", " + 
-	std::to_string((int)cam.getPosition().getZ()) + ")",
-	Vec2(20.0f, window.getBufferHeight() - roboto.getSize() * 1.6f - 7.0f), 0.5f,
-	Vec3(1.0f, 1.0f, 1.0f)
-);
-```
-That looks nice.  
-![Image 7](https://github.com/jopo86/onyx/blob/master/tutorial_images/07.png)  
-
 Here's all the source code for the basic tutorial:  
 ```cpp
-#include <string>
-
 #include <Onyx/Core.h>
 #include <Onyx/Math.h>
 #include <Onyx/Window.h>
 #include <Onyx/InputHandler.h>
-#include <Onyx/RenderablePresets.h>
+#include <Onyx/Renderable.h>
 #include <Onyx/Renderer.h>
 #include <Onyx/Camera.h>
-#include <Onyx/TextRenderer.h>
 
-using Onyx::Math::Vec2, Onyx::Math::Vec3;
+using Onyx::Math::Vec2, Onyx::Math::Vec3, Onyx::Math::Vec4;
 
 int main()
 {
-    Onyx::ErrorHandler errorHandler(true, true, false);
+    Onyx::ErrorHandler errorHandler(true, true);
     Onyx::Init(errorHandler);
 
-    Onyx::Window window("Onyx Tutorial", 1280, 720);
+    Onyx::Window window(
+        Onyx::WindowProperties{ 
+            .title = "Onyx Tutorial", 
+            .width = 1280, 
+            .height = 720,
+            .backgroundColor = Vec3(0.0f, 0.2f, 0.4f)
+        }
+    );
     window.init();
-    window.setBackgroundColor(Vec3(0.0f, 0.2f, 0.4f));
 
     Onyx::InputHandler input(window);
 
     Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
-    Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, container);
+    Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 
     Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
     cam.translateFB(-2.0f);
 
+    Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
+    Onyx::TextRenderable fpsCounter("FPS: 0", roboto, Vec4::Cyan());
+    fpsCounter.setPosition(Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 20.0f));
+
     Onyx::Renderer renderer(window, cam);
     renderer.add(cube);
-
-    Onyx::TextRenderer textRenderer(window);
-    Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
-    textRenderer.setFont(roboto);
+    renderer.add(fpsCounter);
 
     input.setCursorLock(true);
 
@@ -395,25 +402,16 @@ int main()
         if (input.isKeyDown(Onyx::Key::Space))  cam.translateUD( CAM_SPEED * window.getDeltaTime());
         if (input.isKeyDown(Onyx::Key::C))      cam.translateUD(-CAM_SPEED * window.getDeltaTime());
 
-        cam.rotate(input.getMouseDeltas().getX() * 0.005f * CAM_SENS, input.getMouseDeltas().getY() * 0.005f * CAM_SENS);
+        cam.rotate(input.getMouseDeltas().getX() / 200.0f * CAM_SENS, input.getMouseDeltas().getY() / 200.0f * CAM_SENS);
 
         cam.update();
 
-        cube.rotate(20.0f * window.getDeltaTime(), Vec3(1, 1, 1));
+        cube.rotate(Vec3(20.0f * window.getDeltaTime()));
+
+        fpsCounter.setText("FPS: " + std::to_string(window.getFPS()));
 
         window.startRender();
         renderer.render();
-
-        Onyx::TextRenderer::StartRender();
-        textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
-        textRenderer.render(
-            "XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " +
-            std::to_string((int)cam.getPosition().getY()) + ", " +
-            std::to_string((int)cam.getPosition().getZ()) + ")",
-            Vec2(20.0f, window.getBufferHeight() - roboto.getSize() * 1.6f - 7.0f), 0.5f,
-            Vec3(1.0f, 1.0f, 1.0f)
-        );
-        Onyx::TextRenderer::EndRender();
         window.endRender();
     }
 
@@ -423,7 +421,8 @@ int main()
 
     return 0;
 }
+
 ```  
 
 ## There's more to do!
-This was all cool, but the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) is where the magic really happens. Learn about the good stuff, like ***lighting, custom renderables, model loading, behaviors,*** and other miscellaneous but useful features not covered here. It's not even as complicated as it sounds!
+This was all cool, but the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) is where the magic really happens. Learn about the good stuff, like ***lighting, custom renderables, model loading, behaviors,*** and other miscellaneous but useful features not covered here. The most amazing thing is, none of it is even much harder to do than what we covered here!  
