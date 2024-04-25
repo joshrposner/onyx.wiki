@@ -424,4 +424,4 @@ int main()
 ```  
 
 ## There's more to do!
-This was all cool, but the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) is where the magic really happens. Learn about the good stuff, like ***lighting, custom renderables, model loading, behaviors,*** and other miscellaneous but useful features not covered here. The most amazing thing is, none of it is even much harder to do than what we covered here!  
+This was all cool, but the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) is where the magic really happens. Learn about the good stuff, like ***lighting, custom renderables, model loading, UI (User Interface)***, and other miscellaneous but useful features not covered here. The most amazing thing is, none of it is even much harder to do than what we covered here!  
