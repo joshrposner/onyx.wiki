@@ -337,6 +337,7 @@ Note that setting the text of a text renderable is a costly function performance
 
 Now we should have a nice FPS counter on the top of the screen.  
 ![Image 6](https://github.com/jopo86/onyx/blob/master/tutorial_images/06.png)  
+Your FPS should fluctuate around the default FPS of the monitor you're using.  
 It is a little further from the top than it is from the left, so feel free to adjust the positioning; lowering it by the size of the text doesn't seem to be a perfect solution.  
 
 Here's all the source code for the basic tutorial:  
