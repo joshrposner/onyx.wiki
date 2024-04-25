@@ -1,6 +1,4 @@
 # Onyx - Basic Tutorial
-### Updated as of v0.9.4-beta
-
 This is a tutorial that will help you easily get started creating projects with Onyx.  
 Before we get into the code, we need to set up our project.  
 
