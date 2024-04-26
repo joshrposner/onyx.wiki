@@ -1,5 +1,4 @@
 # Onyx - Advanced Tutorial
-### Warning - Not Currently Updated
 Welcome to the advanced tutorial! It is recommended to do the [Basic Tutorial](https://github.com/jopo86/onyx/wiki/basic-tutorial) before coming here, but if you already have, great!  
 
 Let's get started with some boring boilerplate code, we can just use all the code we left off with for the basic tutorial.  
