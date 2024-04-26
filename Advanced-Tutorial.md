@@ -4,42 +4,46 @@ Welcome to the advanced tutorial! It is recommended to do the [Basic Tutorial](h
 
 Let's get started with some boring boilerplate code, we can just use all the code we left off with for the basic tutorial.  
 ```cpp
-#include <string>
-
 #include <Onyx/Core.h>
 #include <Onyx/Math.h>
 #include <Onyx/Window.h>
 #include <Onyx/InputHandler.h>
-#include <Onyx/RenderablePresets.h>
+#include <Onyx/Renderable.h>
 #include <Onyx/Renderer.h>
 #include <Onyx/Camera.h>
-#include <Onyx/TextRenderer.h>
 
-using Onyx::Math::Vec2, Onyx::Math::Vec3;
+using Onyx::Math::Vec2, Onyx::Math::Vec3, Onyx::Math::Vec4;
 
 int main()
 {
-    Onyx::ErrorHandler errorHandler(true, true, false);
+    Onyx::ErrorHandler errorHandler(true, true);
     Onyx::Init(errorHandler);
 
-    Onyx::Window window("Onyx Tutorial", 1280, 720);
+    Onyx::Window window(
+        Onyx::WindowProperties{ 
+            .title = "Onyx Tutorial", 
+            .width = 1280, 
+            .height = 720,
+            .backgroundColor = Vec3(0.0f, 0.2f, 0.4f)
+        }
+    );
     window.init();
-    window.setBackgroundColor(Vec3(0.0f, 0.2f, 0.4f));
 
     Onyx::InputHandler input(window);
 
     Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
-    Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, container);
+    Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 
     Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
     cam.translateFB(-2.0f);
 
+    Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
+    Onyx::TextRenderable fpsCounter("FPS: 0", roboto, Vec4::Cyan());
+    fpsCounter.setPosition(Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 20.0f));
+
     Onyx::Renderer renderer(window, cam);
     renderer.add(cube);
-
-    Onyx::TextRenderer textRenderer(window);
-    Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
-    textRenderer.setFont(roboto);
+    renderer.add(fpsCounter);
 
     input.setCursorLock(true);
 
@@ -59,25 +63,16 @@ int main()
         if (input.isKeyDown(Onyx::Key::Space))  cam.translateUD( CAM_SPEED * window.getDeltaTime());
         if (input.isKeyDown(Onyx::Key::C))      cam.translateUD(-CAM_SPEED * window.getDeltaTime());
 
-        cam.rotate(input.getMouseDeltas().getX() * 0.005f * CAM_SENS, input.getMouseDeltas().getY() * 0.005f * CAM_SENS);
+        cam.rotate(input.getMouseDeltas().getX() / 200.0f * CAM_SENS, input.getMouseDeltas().getY() / 200.0f * CAM_SENS);
 
         cam.update();
 
-        cube.rotate(20.0f * window.getDeltaTime(), Vec3(1, 1, 1));
+        cube.rotate(Vec3(20.0f * window.getDeltaTime()));
+
+        fpsCounter.setText("FPS: " + std::to_string(window.getFPS()));
 
         window.startRender();
         renderer.render();
-
-        Onyx::TextRenderer::StartRender();
-        textRenderer.render("FPS: " + std::to_string(window.getFPS()), Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 7.0f), 0.8f, Vec3(0.0f, 1.0f, 1.0f));
-        textRenderer.render(
-            "XYZ: (" + std::to_string((int)cam.getPosition().getX()) + ", " +
-            std::to_string((int)cam.getPosition().getY()) + ", " +
-            std::to_string((int)cam.getPosition().getZ()) + ")",
-            Vec2(20.0f, window.getBufferHeight() - roboto.getSize() * 1.6f - 7.0f), 0.5f,
-            Vec3(1.0f, 1.0f, 1.0f)
-        );
-        Onyx::TextRenderer::EndRender();
         window.endRender();
     }
 
@@ -87,6 +82,7 @@ int main()
 
     return 0;
 }
+
 ```  
 Running this should get the same old textured spinning cube with an FPS counter and position on the top left. Let's get into the big topics of the advanced tutorial!
 
@@ -94,11 +90,13 @@ Running this should get the same old textured spinning cube with an FPS counter 
 Before I say anything - change the textured cube to a colored one, it will make the lighting pop out more.
 ```cpp
 // replace cube creation
-Onyx::Renderable cube = Onyx::RenderablePresets::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0f));
+Onyx::Renderable cube = Onyx::Renderable::ColoredCube(1.0f, Vec3::Red());
 ```  
-Ok, now we can get started. See how its all just one blob, and if it wasn't rotating it would just look like a weird 2D shape? That's because there's no lighting; no shading. We need to add some lighting to the scene, consisting of a color, ambient strength, and direction; the brightness of a face of the cube will be based off of how directly the light is hitting it. If you want crazy fancy lighting with shininess and reflections and whatnot, head over to Unreal Engine - we don't do that here, Onyx is nice and lightweight for simple games. Enough talk, let's get to it!  
+Ok, now we can get started. See how its all just one blob, and if it wasn't rotating it would just look like a weird 2D shape? That's because there's no lighting; no shading. But, we can change that. Onyx supports ambient & directional lighting, explained below. (There are (currently) no specular highlights, reflections, or shadows, if you want all that head over to Unreal Engine).  
 
-We can create a Lighting object and set it to the renderer's lighting in the constructor, and that's all we have to do. Include `Onyx/Lighting.h` and create a Lighting object. The first argument is the color of the light. The color of the light is multiplied by the object's color, so if any channel (R, G, and B individually are called channels) is 0, then that channel will not be visible on the object, period. So, if you want colored light, try setting the channels you don't want to something like 0.8, or at least not 0. You should also do the same for the colors of your objects if you want colored light, since you'll encounter the same thing if a color channel of your object is 0. Obviously, if you're using a texture, you probably don't have to worry about this. But I'm just going to use white light, simulating the sun (no, it's not yellow, just maybe a little orange at sunrise/set). The second argument is the ambient strength of the light. This is the brightness of a face of an object that is receiving no light at all, i.e. facing completely away from the light. You can play around with this, but I like something like 0.3 (it should range 0-1). The third argument is the direction vector of the light. If you don't know much about vectors representing directions (that is what they are meant to represent, but we have been using them as coordinates or RGB values), you can just copy the direction I use: <0.2, -1.0, -0.3>. (Directional vector notation uses carets `<>`, don't ask me why.)  
+We use the `Lighting` class to adjust lighting settings to our satisfaction, and then we can give the renderer the lighting settings. Lighting is created from three settings: color, ambient strength, and direction. The color is pretty self explanatory. The ambient strength is the base amount of light objects receive, regardless of whether the light is facing them, ranging from 0-1. 0 is complete darkness with no light, and 1 is full brightness everywhere (defeating the point of lighting). The last setting is the direction, which is simply a vector specifying which way the light is facing. You can fine tune a direction for yourself, or you can just use what I use: (0.2, -1.0, -0.3).  
+
+_Keep in mind that object colors are multiplied by the light color, so if one of the channels (channel meaning R, G, or B separately) is 0, the channel for the object's color will be multiplied by 0 and end up 0 as well. If you want to make a colored light, it's better to make the channels with the color you don't want something like 0.8, rather than full-on 0._
 ```cpp
 // replace renderer creation
 Onyx::Lighting lighting(Vec3(1.0f, 1.0f, 1.0f), 0.3f, Vec3(0.2f, -1.0f, -0.3f));
@@ -112,13 +110,13 @@ Just for fun, let's put the texture back on the cube, and maybe make the light c
 ```cpp
 // replace cube creation
 Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
-Onyx::Renderable cube = Onyx::RenderablePresets::TexturedCube(1.0f, container);
+Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 
 // in mainloop
 lighting.setColor(Vec3(std::max(sin(Onyx::GetTime()) * 2.0f, 0.5), std::max(cos(Onyx::GetTime()) * 0.7f, 0.5), std::max(tan(Onyx::GetTime()) * 1.3f, 0.5)));
 renderer.refreshLighting();
 ```
-_Here's the reason we need to refresh the lighting: Onyx tries to save some performance by not updating the shader variables of renderables every frame, instead it only updates them when it needs to - in this case: when setLighting() is called, the shader variables relating to lighting of all renderables are updated to the new lighting, and when a renderable is added to the renderer, the shader variables relating to lighting of just that renderable are updated to the current lighting. However, in cases like this, we may need to override this behavior, and so the renderer provides the refreshLighting() function to do so._  
+_Here's the reason we need to refresh the lighting: Onyx tries to save some performance by not updating the shader variables of renderables every frame, instead it only updates them when it needs to. It needs to when: setLighting() is called (updates the lighting for all renderables), and when add() is called (updates the added renderable's lighting). However, in cases like this, we may need to override this behavior, and so the renderer provides the refreshLighting() function to do so._  
 
 You should see some wacky results from this:  
 ![Image 9](https://github.com/jopo86/onyx/blob/master/tutorial_images/09.gif)  
@@ -132,25 +130,26 @@ Renderables consist of three parts: the mesh, the shader, and the texture. The m
 ### The Mesh
 The mesh specifies the individual ***vertices*** that make up the object, and the ***indices*** that tell OpenGL how to draw the object.  
 
-Vertices may contain positional information (the most important), normal information (used for lighting), texture coordinate information, and/or color information (probably the least common, not seen in models). The positional information consists of 3D points in space, hopefully you're familiar with that. The normal information consists of 3D directional vectors in space, specifically ones perpendicular to the surface of the object. The lighting on an object will be the strongest if the normal vector and the light direction vector are pointed straight at each other, that's how it's calculated. The texture coordinate information consists of what are called UV mappings, essentially just the XY mappings, ranging from 0 to 1, on a texture image. (0, 0) is the bottom left of a texture, (1, 1) is the top right. Lastly, the color information consists of the 3 RGB values we're used to, as well as a 4th 'alpha' value, AKA the opacity. All of this information is specified in one array of floats, on a per-vertex basis. This will become more clear when we make a mesh ourselves, by far the hardest part of making custom renderables.  
+Vertices may contain positional information (the most important), normal information (used for lighting), texture coordinate information, and/or color information (probably the least common, not seen in models). The positional information consists of 3D points in space, hopefully you're familiar with that. The normal information consists of 3D directional vectors in space, specifically ones perpendicular to the surface of the object. The lighting on an object will be the strongest if the normal vector and the light direction vector are pointed straight at each other, that's how it's calculated. The texture coordinate information consists of what are called UV mappings, essentially just the XY mappings, ranging from 0 to 1, on a texture image. (0, 0) is the bottom left of a texture, (1, 1) is the top right. Lastly, the color information consists of the 3 RGB values we're used to, as well as a 4th 'alpha' value, AKA the opacity. All of this information is specified in one float array, on a per-vertex basis, and we tell Onyx how the vertex array is formatted using the `VertexFormat` enum class. This will become more clear when we make a mesh ourselves, by far the hardest part of making custom renderables.  
 
-Indices tell OpenGL what vertices to use to draw triangles that will eventually make up the object. Every object is rendered from triangles, connecting 3 of its vertices together. Each index (indices is the plural of index, to be clear) simply refers to one vertex, the first vertex specified being 0, the second 1, 2, and so on, like arrays.  
+All meshes are created from triangles, connecting three vertices together and filling the space between. If we just used the order of vertices to draw triangles, three vertices at a time, we would need to repeat many vertices many times. That's where indices come in - they allow us to refer to a vertex by an index; the first vertex defined has index 0, the next 1, and so on. These indices are implicitly assigned to each vertex. So, with an index array, one triangle is defined by simply three unsigned integers referring to the index of a vertex, instead of three large collections of floating point values. With a cube, it doesn't matter that much, but with large models it most definitely saves memory space.  
 
-If we are just drawing one triangle, we would have 3 vertices for the 3 points on the triangle, and the indices would simply be (0, 1, 2). Or (1, 2, 0), or (2, 0, 1), it doesn't matter.  
+If we are just drawing one triangle, we would have 3 vertices for the 3 points on the triangle, and the indices would simply be (0, 1, 2). Or (1, 2, 0), or (2, 0, 1), the order of indices in one triangle doesn't matter.  
 
-If we are drawing a square, however, we would have 4 vertices for the 4 points on the triangle, but the indices would have to specify two triangles to make up the square. Let's say our vertices are laid out as follows: top-left, top-right, bottom-right, bottom-left. Our indices would be: (0, 1, 2), (2, 3, 0). Hopefully you can visualize that and make it make sense. Again, the indices of the triangles themselves can be flipped around and it won't matter (we could instead use (2, 1, 0), (0, 3, 2)), but you have to make sure the triangles you're drawing correctly make up the object.  
+If we are drawing a square, however, we would have 4 vertices for the 4 corners of the square, but the indices would have to specify two triangles to make up the square. If our vertices are laid out clockwise or counter-clockwise (as long as they aren't skipping around), our indices would be: (0, 1, 2), (2, 3, 0). Hopefully you can visualize that and make sense of it.  
 
 Alright, that's the hardest part out of the way, let's move on.  
 
 ### The Shader
-Shaders are programs that run on the GPU of your system. They are written in a language called GLSL, and while we could write and create our own completely custom shaders, we're going to use some of the many shader presets Onyx already has for us. If you're curious, you can take a peek at some shader code in the resources/shaders folder.  
+Shaders are programs that run on the GPU of your system. They are written in a language called GLSL, which is similar to C but with some added matrix math functions, and while we could write and create our own completely custom shaders, we're going to use some of the many shader presets Onyx already has for us. If you're curious, you can take a peek at some GLSL shader code in the resources/shaders folder.  
 
-Shaders, at least how Onyx uses them, consist of two parts: the vertex shader and the fragment shader. All these details really aren't important, but are good to know. The vertex shader converts our positional coordinates, using the transformations we've applied to the renderable, the camera, and the projection of the camera, to coordinates on our screen. It displays these 3D objects onto our 2D screen. The fragment shader takes every individual fragment, essentially a pixel, and calculates its color. In the colored triangle preset we've used, the fragment shader is as simple as setting every pixel's color to the color we passed to the renderable preset function. In the textured cube preset, on the other hand, the fragment shader uses a factor calculated in the vertex shader specifying how direct the light is, and applies that brightness to the part of the texture specified by the texture coordinates in the vertices of the mesh. It's all complicated, not really necessary to understand it all.  
+Shaders, at least how Onyx uses them, consist of two parts: the vertex shader and the fragment shader. The vertex shader's main function is to take 3D positional data and project it as coordinates on our 2D screen. It uses a combination of the renderable's transformations, the camera's _view matrix_, and the projection's _projection matrix_. Don't worry, you don't really have to know this, but it's cool. In our case, the vertex shader also transforms the normal vectors using the renderable's transformations, and calculates the lighting intensity for each vertex. The fragment shader is responsible for coloring each pixel, and it simply uses a combination of the renderable's color or texture, as well as the light intensity which was calculated and sent over by the vertex shader.  
 
 ### The Texture
-The texture is pretty simple, it's an image applied to a renderable. The UV mappings in the vertices we talked about earlier correspond to coordinates in the texture image, and the fragment shader interpolates these coordinates in each vertex to generate a coordinate for each fragment, and takes the color of the texture at that coordinate to generate the color of that pixel on the screen, along with any lighting calculations.  
+The texture is pretty simple, it's an image applied to a renderable. The UV mappings in the vertices we talked about earlier correspond to coordinates in the texture image, and the fragment shader interpolates these coordinates from each vertex to generate a coordinate for each fragment/pixel, and takes the color of the texture at that coordinate.  
 
-If the renderable doesn't have a texture, then it doesn't use a shader that uses a texture. If we try to use a shader that requires a texture but we don't give the renderable a texture, the color will be calculated incorrectly; it will probably just be black. Actually, this is a good quick note - _we can use a mesh that provides more data than the shader requires, but we can't use a shader that requires more data than the mesh provides._  
+### A Nuance
+Sorry, this might be confusing. We can use a shader that does not require as much data as the mesh vertices provide, but we cannot use a shader that requires more than the mesh vertices provide. So, our mesh could provide positional, normal, texture coord, and color information, and we could use a shader that only concerns positional information, or one that only concerns positional and texture information, etc.  
 
 ### Let's Make a Renderable!  
 Let's make a ***tetrahedral***. It sounds fancy, it's really just a shape made from 4 points - 3 points specifying the base triangle, and one point on the top. From this, we get a base triangle and 3 side triangles.  
@@ -175,34 +174,37 @@ uint indices[] = {
 };
 ```
 
-Now we can make a mesh out of this! A mesh needs a VertexArray object and an IndexArray object - these objects are very simple, they just need the array data and the size of the arrays, and the VertexArray also needs the format of our vertices. Based on what data the vertices may contain, we may have positional information, known also as just vertices (V), normals (N), texture coords (T), and/or colors (C). So the available formats include V, VN, VC, VT, VNC, VNT, and VNCT. We just have positional information, so our format will be V.
+Now we can make a mesh out of this! A mesh needs a VertexBuffer object and an IndexBuffer object - these objects are very simple, they just need the array data and the size of the arrays, and the vertex buffer also needs the format of our vertices. Based on what data the vertices may contain, we may have positional information (P), normals (N), texture coords (T), and/or colors (C). So the available formats include P, PN, PC, PT, PCT, PNT, PNC, and PNCT. We just have positional information, so our format will be P.  
 ```cpp
 Onyx::Mesh mesh(
-    Onyx::VertexArray(vertices, sizeof(vertices), Onyx::VertexFormat::V),
-    Onyx::IndexArray(indices, sizeof(indices))
+    Onyx::VertexBuffer(vertices, sizeof(vertices), Onyx::VertexFormat::P),
+    Onyx::IndexBuffer(indices, sizeof(indices))
 );
 ```
+They are called _buffers_ because the information they hold is temporary. If you aren't the one who created the vertex buffer (like when we use presets), it may be deleted at any time after the mesh is created. Because of this, Onyx does not allow access to the data given to the buffers after they are created. However, if you are the one who created them, you are in control of the data they were given, and if the arrays you provide are allocated on the heap it is still your responsibility to free that memory.  
 
-We won't use a texture for now, and our shader will have to be one compatible with the V vertex format. The only fitting one is V_Color. Sorry if these names our confusing - I tried - but shader names consist of the vertex format they are compatible with (unless it's a UI shader), and then an underscore with any sort of extension they may have, this one being that it can take a color. We will need to include `Onyx/ShaderPresets.h`. Additionally, now that we now how to make colors using RGB coordinates 0-1 from the basic tutorial, we can be lazy and use some color presets in the vector class. The color will be a Vec4, this time, the fourth value being the alpha value. Let's add Vec4 to our using directive up top: `using Onyx::Math::Vec4;`.  
+Shader names consist of the vertex format they are designed for, as well as an underscore and any sort of 'extension' they may have. For us, we want a shader designed for the `P` vertex format, and we want to choose the color of the object. So, we will use the `P_Color` shader preset with the color we want, I'm gonna use green. (There are also shaders for UI, their names do not begin with vertex formats.)  
 ```cpp
-Onyx::Shader shader = Onyx::ShaderPresets::V_Color(Vec4::Green());
+Onyx::Shader shader = Onyx::Shader::P_Color(Vec4::Green());
 ```  
 
 Great, now we can create a renderable by simply passing in this mesh and shader, and add it to the renderer!  
 ```cpp
-Onyx::Renderable tetrahedral(mesh, shader);
+Onyx::Renderable tetra(mesh, shader);
 // ...
-renderer.add(tetrahedral);
+renderer.add(tetra);
 ```  
 
 Now run the program, let's see what we've got!  
 ![Image 11](https://github.com/jopo86/onyx/blob/master/tutorial_images/11.png)  
 Well, it's kinda just a blob, even worse then the cube. We could add some normal vectors so there is lighting, but that would be too mathy. Instead, we're going to render in ***wireframe*** mode, which will show us the outlines of our triangles. All we have to do is use the renderer's static `SetWireframe` function:  
 ```cpp
+// can put this anywhere after Onyx initialization
 Onyx::Renderer::SetWireframe(true);
+// can set width of lines with Renderer::SetLineWidth(float)
 ```  
 ![Image 12](https://github.com/jopo86/onyx/blob/master/tutorial_images/12.gif)  
-That's better. Let's add a texture to it.  
+Now we can actually see the shape. Let's add a texture to it, which will help us see the shape without wireframe.  
 
 But, there's a problem - each face needs its own 3 texture coordinates, which means we now need 3 vertices per face. This kind of defeats the whole point of the vertex and index system, but it's important to understand that when loading huge models, it does save lots of data.  
 
@@ -235,18 +237,18 @@ uint indices[] = {
 };
 ```
 
-Now, we need an actual texture to apply to the renderable. We can just use the container texture from before, or feel free to grab some different one from the web. We also need to change our vertex format to VT, since that is how our vertices are laid out, and we need to change our shader to the VT shader. This shader doesn't have any extras, so there's no underscore something, just the vertex format. Here's how all of that works out:  
+Now, we need an actual texture to apply to the renderable. We can just use the container texture from before, or feel free to grab some different one from the web. We also need to change our vertex format to PT, since that is how our vertices are laid out, and we need to change our shader to the PT shader. This shader doesn't have any extras, so there's no underscore something, just the vertex format. Here's how all of that works out:  
 ```cpp
 Onyx::Mesh mesh(
-    Onyx::VertexArray(vertices, sizeof(vertices), Onyx::VertexFormat::VT),
-    Onyx::IndexArray(indices, sizeof(indices))
+    Onyx::VertexBuffer(vertices, sizeof(vertices), Onyx::VertexFormat::PT),
+    Onyx::IndexBuffer(indices, sizeof(indices))
 );
 
-Onyx::Shader shader = Onyx::ShaderPresets::VT();
+Onyx::Shader shader = Onyx::Shader::PT();
 
 Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
 
-Onyx::Renderable tetrahedral(mesh, shader, container);
+Onyx::Renderable tetra(mesh, shader, container);
 ```  
 And, if you turned wireframe off, you should get this:  
 ![Image 13](https://github.com/jopo86/onyx/blob/master/tutorial_images/13.gif)  
@@ -272,25 +274,24 @@ float vertices[] = {
      0.0f, 1.0f,  0.0f,     0.0f, 0.0f, 1.0f, 1.0f,     0.5f, 1.0f
 };
 ```  
-And once we change the vertex format and the shader to VCT, we get this cool result:  
+And once we change the vertex format and the shader to PCT, we get this cool result:  
 ![Image 14](https://github.com/jopo86/onyx/blob/master/tutorial_images/14.gif)  
-_Remember when I said: we can use a mesh that provides more data than the shader requires, but we can't use a shader that requires more data than the mesh provides? Well, our mesh provides position, color, and tex coord data, meaning we can still use the V_Color shader and assign a color to all vertices, or the VC shader to ignore the texture, and it will still work perfectly. Try it out!_  
+_Remember when I said: we can use a mesh that provides more data than the shader requires, but we can't use a shader that requires more data than the mesh provides? Well, our mesh provides position, color, and tex coord data, meaning we can still use the P_Color shader and assign a color to all vertices, or the PC shader to ignore the texture, and it will still work perfectly. Try it out!_  
 
 That's gonna be it for the renderable section. All of this knowledge may go away when we get to model loading, but I think it's good to know.  
 
 ## Model Loading
 It's time for the big guns. This section will be way shorter than the renderable section (don't worry, they all will), and way cooler.  
 
-Onyx can load an OBJ file and turn into a ModelRenderable object, and it's so easy. First, let's download a model to use. OBJ files, most of the time, come with complementary MTL (material) files to color the objects, and the sometimes come with textures as well. I've compiled this [animal model pack](https://www.cgtrader.com/free-3d-models/animals/other/lowpoly-animals-pack-e9e2d564-1080-42a0-af25-216b217c9de6) into a nice zip folder that you can download [here](https://www.mediafire.com/file/mcni6rkk2kft5ns/AnimalModels.zip/file), and extract the contents of that file into your resources/models folder.  _Make sure that you have _`Animals.obj`_ and _`Animals.mtl`_ in the resources/models folder, and a large collection of images in resources/models/AnimalTextures._  
+We can load an OBJ file into a `ModelRenderable`, which behaves just like a normal `Renderable`, except in reality it is a collection of separate renderables. First, let's download a model to use. OBJ files, most of the time, come with complementary MTL (material) files to color the objects, and the sometimes come with textures as well. I've compiled this [animal model pack](https://www.cgtrader.com/free-3d-models/animals/other/lowpoly-animals-pack-e9e2d564-1080-42a0-af25-216b217c9de6) into a nice zip folder that you can download [here](https://www.mediafire.com/file/mcni6rkk2kft5ns/AnimalModels.zip/file), and extract the contents of that file into your resources/models folder.  _Make sure that you have _`Animals.obj`_ and _`Animals.mtl`_ in the resources/models folder, and a large collection of images in resources/models/AnimalTextures._  
 
 Alright, now to load a model, we use a Model class and its static `LoadOBJ` function with the filepath, which for us will be `Onyx::Resources("models/Animals.obj")`. We then create a ModelRenderable object and just give it the loaded Model object. We can do this all on one line:  
 ```cpp
 Onyx::ModelRenderable animals(Onyx::Model::LoadOBJ(Onyx::Resources("models/Animals.obj")));
 ```  
-Now, you can add `animals` to the renderer just like you would any other renderable. Now, make sure you still have lighting for the renderer from the first section, and run the program.  
+Now, you can add `animals` to the renderer just like you would any other renderable. Now, make sure you still have lighting for the renderer from the first section (without the wacky effects, preferably), and run the program.  
 ![Image 15](https://github.com/jopo86/onyx/blob/master/tutorial_images/15.png)  
 Voila!  
-_What Onyx is really doing here is parsing the OBJ (and MTL) file into data structures and then converting the data into the sets of vertices (positions, normals, texture coords) and indices that it can work with._  
 
 To really see the effect of lighting, let's add a keybind that will toggle lighting. The renderer, as well as many other classes, can handle toggling settings for us, so this is all we have to do (I'm going to use the L key):  
 ```cpp
@@ -329,8 +330,8 @@ uint indices[] = {
 };
 
 Onyx::Mesh mesh(
-    Onyx::VertexArray(vertices, sizeof(vertices), Onyx::VertexFormat::V),
-    Onyx::IndexArray(indices, sizeof(indices))
+    Onyx::VertexBuffer(vertices, sizeof(vertices), Onyx::VertexFormat::P),
+    Onyx::IndexBuffer(indices, sizeof(indices))
 );
 ```  
 Making a UiRenderable doesn't require explicitly defining a shader, it's done on the inside. We can either make a colored UI renderable, or a textured one. For now, we'll make it colored, and we'll use a slightly transparent orange, making the alpha value 0.5. Then, we can add it to the renderer, as usual (you can keep the animals model).  
@@ -361,8 +362,8 @@ uint indices[] = {
 };
 
 Onyx::Mesh mesh(
-    Onyx::VertexArray(vertices, sizeof(vertices), Onyx::VertexFormat::VT),
-    Onyx::IndexArray(indices, sizeof(indices))
+    Onyx::VertexBuffer(vertices, sizeof(vertices), Onyx::VertexFormat::PT),
+    Onyx::IndexBuffer(indices, sizeof(indices))
 );
 ```
 (1280/2, 720/2) gets the exact center of the screen, and we subtract and add 100 to get a width and height of 2(100) = 200.  
@@ -370,12 +371,13 @@ Onyx::Mesh mesh(
 Now we can just give the UiRenderable constructor a texture instead of a color:  
 ```cpp
 Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/santaHat.png")));
-// make sure to add 'santaHat' to the renderer now, not 'triangle'
+// ...
+renderer.add(santaHat);
 ```  
 ![Image 18](https://github.com/jopo86/onyx/blob/master/tutorial_images/18.png)  
 I put the hat on the cow 😄  
 
-We can also transform UI renderables, and it's much friendlier since there's only (effectively) 2 axes. Let's rotate it and scale it down each frame.  
+We can also transform UI renderables, and it's much more friendly since there's only (effectively) 2 axes. Let's rotate it and scale it down each frame.  
 ```cpp
 // in mainloop
 santaHat.rotate(10.0f * window.getDeltaTime());
@@ -384,7 +386,7 @@ santaHat.scale(1 - 0.2f * window.getDeltaTime());
 ![Image 19](https://github.com/jopo86/onyx/blob/master/tutorial_images/19.gif)  
 Uhh... that's weird. What's going on?  
 
-Well, all meshes scale and rotate around the point (0, 0), the origin (All of what I am about to say goes for 3D space also, not just UI, the origin obviously being (0, 0, 0)). Well, not exactly. They scale around the origin relative to their original vertex coordinates, but transformations don't affect their original vertex coordinates. So, if we want the hat to rotate around its center, we need to define its vertex coordinates around 0, 0, and then translate to the middle of the screen. But that's not too hard, let's do it!  
+Well, all meshes scale and rotate around the point (0, 0), the origin. Well, not exactly. (All of what I am about to say goes for 3D space also, not just UI, the origin obviously being (0, 0, 0).) They scale around the origin relative to their original vertex coordinates, but transformations don't affect their original vertex coordinates. So, if we want the hat to rotate around its center, we need to define its vertex coordinates around (0, 0), and then set its position to the middle of the screen. But that's not too hard - it's arguably easier. Let's do it!  
 ```cpp
 // redefine vertices to be centered around 0, 0
 float vertices[] = {
@@ -395,63 +397,9 @@ float vertices[] = {
     -100,  100, 0,       0, 1
 };
 // ...
-// just after UiRenderable creation
-santaHat.translate(Vec2(1280/2, 720/2));
+santaHat.setPosition(Vec2(1280 / 2, 720 / 2));
 ```  
 ![Image 20](https://github.com/jopo86/onyx/blob/master/tutorial_images/20.gif)  
 Much better.  
 
-### Texture Wrap Options
-Quick detour - we can change the way our texture behaves when our UV coordinate goes above 1. (This all also applies to 3D renderables.) Let's change all the 1's in our texture coords to 2's, and see what happens (I'm gonna remove the rotating and scaling).  
-![Image 21](https://github.com/jopo86/onyx/blob/master/tutorial_images/21.png)  
-Alright, so the default behavior is to repeat the texture. Let's take a look at the other two options, `MirroredRepeat` and `ClampToEdge`. To specify a texture wrap option other than `Repeat`, the default, we can enter a `TextureWrap` enum as the second argument to the `Texture::Load` function; we'll just start with `Repeat`. I'm gonna switch back to the container texture, but keep the variable name santaHat because I don't feel like switching it.  
-```cpp
-Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"), Onyx::TextureWrap::Repeat));
-```
-Default (`Repeat`) / `MirroredRepeat` / `ClampToEdge`  
-![Image 22](https://github.com/jopo86/onyx/blob/master/tutorial_images/22.png)![Image 23](https://github.com/jopo86/onyx/blob/master/tutorial_images/23.png)![Image 24](https://github.com/jopo86/onyx/blob/master/tutorial_images/24.png)
-
-As you can see, `MirroredRepeat` mirrors the image (although it is hard to tell with the container), and `ClampToEdge` just extends the color of pixel on the edge of the texture. Just wanted to throw this out there, that's all.  
-
-## The Error Handler
-This will be a very quick section. When we initialize the library, we have the option to give it an error handler. Recall:  
-```cpp
-Onyx::ErrorHandler errorHandler(true, true, false);
-Onyx::Init(errorHandler);
-```  
-The first argument is whether to log warnings, the second to log errors, and the third to throw errors. We're going to keep these settings for now.  
-
-### Error Messages
-We've never seen the error handler in action, so let's do it. Let's set the texture of our Santa hat to something that doesn't exist; let's just misspell container:  
-```cpp
-Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/contaner.jpg"), Onyx::TextureWrap::ClampToBorder));
-```
-Let's see what happens:  
-![Image 25](https://github.com/jopo86/onyx/blob/master/tutorial_images/25.png)  
-Nice! The handler caught the error (and our santa hat should just be a black square).  
-
-### Error Callbacks
-What if we want to handle errors our own way? Well, we can do that! An ***error callback function***, in this context, will be a void method that takes an `std::string` as its only argument:  
-```cpp
-// before main()
-void errorCallback(std::string msg)
-{
-    std::cout << "Custom Error Callback: " << msg << "\n";
-}
-```  
-Now, we can simply set the error callback for the handler, and disable normal error logging (set second arg to `false`):  
-```cpp
-Onyx::ErrorHandler errorHandler(true, false, false);
-errorHandler.setErrorCallback(errorCallback);
-Onyx::Init(errorHandler);
-```  
-
-Now, when our nonexistent file error occurs, we get this:  
-![Image 26](https://github.com/jopo86/onyx/blob/master/tutorial_images/26.png)  
-
-Obviously, we can do the same exact thing for warning callbacks.  
-
-_If you're making a game or something, and have an object oriented system, you may encounter a problem if you want to use error callbacks - the callback function has to be static, it cannot be part of a class. Let's say your game is in an _`Application`_ class. You would make a _`static void(std::string)`_ function, and set that as the error callback. That's all fine and good, but what if you want to access the application? Well, you can use the _`Onyx::SetUserPtr()`_ function. In _`Application`_, you would call _`Onyx::SetUserPtr(this)`_. Now, in your static error callback function, you can access your application object with _`Onyx::GetUserPtr()`_, you can just cast it to an _`Application`_._  
-
-## That's all!
-With all of this information, you should be comfortable enough to start using the library on your own. You could also explore the [Documention](https://github.com/jopo86/onyx/wiki/documentation), if you somehow wouldn't find that boring.
+## More Coming Soon!
