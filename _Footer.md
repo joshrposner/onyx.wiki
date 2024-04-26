@@ -1,1 +1,1 @@
-![Onyx Logo](https://github.com/jopo86/onyx/blob/master/logo.png)
+![Onyx Logo](https://github.com/jopo86/onyx/blob/release/logo.png)
