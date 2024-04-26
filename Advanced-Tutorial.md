@@ -102,7 +102,7 @@ Onyx::Lighting lighting(Vec3(1.0f, 1.0f, 1.0f), 0.3f, Vec3(0.2f, -1.0f, -0.3f));
 Onyx::Renderer renderer(window, cam, lighting);
 ```  
 If you move a little to the right after starting the program, you should see this:  
-![Image 8](https://github.com/jopo86/onyx/blob/master/tutorial_images/08.png)  
+![Image 8](https://github.com/jopo86/onyx/blob/release/tutorial_images/08.png)  
 Now it actually looks like a cube! It still doesn't look too special, but don't worry, you'll get HUGE results from lighting when we get into model loading.  
 
 Just for fun, let's put the texture back on the cube, and maybe make the light color change over time. `Onyx::GetTime()` gives us the time in seconds since the window was initialized, so we can use some trig on the time for some color changing results. To actually update the renderer's lighting, we need to call `refreshLighting()` on it.    
@@ -118,7 +118,7 @@ renderer.refreshLighting();
 _Here's the reason we need to refresh the lighting: Onyx tries to save some performance by not updating the shader variables of renderables every frame, instead it only updates them when it needs to. It needs to when: setLighting() is called (updates the lighting for all renderables), and when add() is called (updates the added renderable's lighting). However, in cases like this, we may need to override this behavior, and so the renderer provides the refreshLighting() function to do so._  
 
 You should see some wacky results from this:  
-![Image 9](https://github.com/jopo86/onyx/blob/master/tutorial_images/09.gif)  
+![Image 9](https://github.com/jopo86/onyx/blob/release/tutorial_images/09.gif)  
 
 ## Custom Renderables
 Let's get rid of that cube renderable and make our own from scratch! This is a hefty topic, so it'll be divided into some subsections.  
@@ -152,7 +152,7 @@ Sorry, this might be confusing. We can use a shader that does not require as muc
 
 ### Let's Make a Renderable!  
 Let's make a ***tetrahedral***. It sounds fancy, it's really just a shape made from 4 points - 3 points specifying the base triangle, and one point on the top. From this, we get a base triangle and 3 side triangles.  
-![Image 10](https://github.com/jopo86/onyx/blob/master/tutorial_images/10.jpg)
+![Image 10](https://github.com/jopo86/onyx/blob/release/tutorial_images/10.jpg)
 
 Let's make the 3 points for our base. It will change on the X and Z axes, and stay constant on the Y axis, since it is flat. Our XZ coordinates, to center around the 0, 0 origin, should be: (-1, -1), (1, -1), (0, 1). Make sense? Then, our top coordinate will just be in the center of the XZ plane and our Y coordinate will be 1. So, our 3D XYZ positional coordinates are as follows: (-1, 0, -1), (1, 0, -1), (0, 0, 1), (0, 1, 0). Let's make an array of vertices to show this:  
 ```cpp
@@ -195,14 +195,14 @@ renderer.add(tetra);
 ```  
 
 Now run the program, let's see what we've got!  
-![Image 11](https://github.com/jopo86/onyx/blob/master/tutorial_images/11.png)  
+![Image 11](https://github.com/jopo86/onyx/blob/release/tutorial_images/11.png)  
 Well, it's kinda just a blob, even worse then the cube. We could add some normal vectors so there is lighting, but that would be too mathy. Instead, we're going to render in ***wireframe*** mode, which will show us the outlines of our triangles. All we have to do is use the renderer's static `SetWireframe` function:  
 ```cpp
 // can put this anywhere after Onyx initialization
 Onyx::Renderer::SetWireframe(true);
 // can set width of lines with Renderer::SetLineWidth(float)
 ```  
-![Image 12](https://github.com/jopo86/onyx/blob/master/tutorial_images/12.gif)  
+![Image 12](https://github.com/jopo86/onyx/blob/release/tutorial_images/12.gif)  
 Now we can actually see the shape. Let's add a texture to it, which will help us see the shape without wireframe.  
 
 But, there's a problem - each face needs its own 3 texture coordinates, which means we now need 3 vertices per face. This kind of defeats the whole point of the vertex and index system, but it's important to understand that when loading huge models, it does save lots of data.  
@@ -250,7 +250,7 @@ Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/containe
 Onyx::Renderable tetra(mesh, shader, container);
 ```  
 And, if you turned wireframe off, you should get this:  
-![Image 13](https://github.com/jopo86/onyx/blob/master/tutorial_images/13.gif)  
+![Image 13](https://github.com/jopo86/onyx/blob/release/tutorial_images/13.gif)  
 
 Let's spice it up one last time - we can assign colors to each vertex along with these texture coordinates! Let's assign red to the bottom-left of the base, yellow to the bottom-right, green to the middle-top, and blue to the top of the whole thing (the 4th value will always be 1.0f, that's just the opacity):  
 ```cpp
@@ -274,7 +274,7 @@ float vertices[] = {
 };
 ```  
 And once we change the vertex format and the shader to PCT, we get this cool result:  
-![Image 14](https://github.com/jopo86/onyx/blob/master/tutorial_images/14.gif)  
+![Image 14](https://github.com/jopo86/onyx/blob/release/tutorial_images/14.gif)  
 _Remember when I said: we can use a mesh that provides more data than the shader requires, but we can't use a shader that requires more data than the mesh provides? Well, our mesh provides position, color, and tex coord data, meaning we can still use the P_Color shader and assign a color to all vertices, or the PC shader to ignore the texture, and it will still work perfectly. Try it out!_  
 
 That's gonna be it for the renderable section. All of this knowledge may go away when we get to model loading, but I think it's good to know.  
@@ -289,7 +289,7 @@ Alright, now to load a model, we use a Model class and its static `LoadOBJ` func
 Onyx::ModelRenderable animals(Onyx::Model::LoadOBJ(Onyx::Resources("models/Animals.obj")));
 ```  
 Now, you can add `animals` to the renderer just like you would any other renderable. Now, make sure you still have lighting for the renderer from the first section (without the wacky effects, preferably), and run the program.  
-![Image 15](https://github.com/jopo86/onyx/blob/master/tutorial_images/15.png)  
+![Image 15](https://github.com/jopo86/onyx/blob/release/tutorial_images/15.png)  
 Voila!  
 
 To really see the effect of lighting, let's add a keybind that will toggle lighting. The renderer, as well as many other classes, can handle toggling settings for us, so this is all we have to do (I'm going to use the L key):  
@@ -306,7 +306,7 @@ Luckily, the InputHandler class has a solution: cooldowns. We can add cooldown d
 input.setKeyCooldown(Onyx::Key::L, 0.5f);
 ```  
 Now, there is a 0.5 sec cooldown for the L key. If you hold it down, it perfectly illustrates the importance of lighting:  
-![Image 16](https://github.com/jopo86/onyx/blob/master/tutorial_images/16.gif)  
+![Image 16](https://github.com/jopo86/onyx/blob/release/tutorial_images/16.gif)  
 
 ### A Quick Tip
 When downloading OBJ and MTL files, be careful renaming them. The OBJ file references the MTL file by name, so if you change the name of the files, you need to change that reference as well - in the OBJ file, near the beginning, it will read `mtllib <name>.mtl`, and <name> must match the filename of the MTL file. Additionally, in the MTL file, make sure all texture paths are accurate. The texture that Onyx uses is the `map_Kd` variable in MTL files, so make sure the path after every `map_Kd` label is accurate (many model uploaders keep the filepaths absolute, so they are only valid on their machine. You will have to fix this often).  
@@ -340,7 +340,7 @@ Onyx::UiRenderable triangle(mesh, Vec4::Orange(0.5f));
 renderer.add(triangle)
 ```  
 You should get this, being able to see through the triangle:  
-![Image 17](https://github.com/jopo86/onyx/blob/master/tutorial_images/17.png)  
+![Image 17](https://github.com/jopo86/onyx/blob/release/tutorial_images/17.png)  
 
 Alright, let's make a textured UI renderable now. I found some random transparent background PNG of a Santa hat, I'm gonna use that. Here's a direct download link, add the image to your resources/textures folder: [Download](https://pngimg.com/d/santa_hat_PNG10.png)  
 (I renamed it to just santaHat.png)  
@@ -373,7 +373,7 @@ Onyx::UiRenderable santaHat(mesh, Onyx::Texture::Load(Onyx::Resources("textures/
 // ...
 renderer.add(santaHat);
 ```  
-![Image 18](https://github.com/jopo86/onyx/blob/master/tutorial_images/18.png)  
+![Image 18](https://github.com/jopo86/onyx/blob/release/tutorial_images/18.png)  
 I put the hat on the cow 😄  
 
 We can also transform UI renderables, and it's much more friendly since there's only (effectively) 2 axes. Let's rotate it and scale it down each frame.  
@@ -382,7 +382,7 @@ We can also transform UI renderables, and it's much more friendly since there's 
 santaHat.rotate(10.0f * window.getDeltaTime());
 santaHat.scale(1 - 0.2f * window.getDeltaTime());
 ```
-![Image 19](https://github.com/jopo86/onyx/blob/master/tutorial_images/19.gif)  
+![Image 19](https://github.com/jopo86/onyx/blob/release/tutorial_images/19.gif)  
 Uhh... that's weird. What's going on?  
 
 Well, all meshes scale and rotate around the point (0, 0), the origin. Well, not exactly. (All of what I am about to say goes for 3D space also, not just UI, the origin obviously being (0, 0, 0).) They scale around the origin relative to their original vertex coordinates, but transformations don't affect their original vertex coordinates. So, if we want the hat to rotate around its center, we need to define its vertex coordinates around (0, 0), and then set its position to the middle of the screen. But that's not too hard - it's arguably easier. Let's do it!  
@@ -398,7 +398,7 @@ float vertices[] = {
 // ...
 santaHat.setPosition(Vec2(1280 / 2, 720 / 2));
 ```  
-![Image 20](https://github.com/jopo86/onyx/blob/master/tutorial_images/20.gif)  
+![Image 20](https://github.com/jopo86/onyx/blob/release/tutorial_images/20.gif)  
 Much better.  
 
 ## More Coming Soon!
