@@ -120,7 +120,7 @@ triangle.render();
 triangle.dispose();
 ```
 Now it should look something like this:  
-![Image 1](https://github.com/jopo86/onyx/blob/master/tutorial_images/01.png)  
+![Image 1](https://github.com/jopo86/onyx/blob/release/tutorial_images/01.png)  
 
 ## 3D World
 To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer bound to our window that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer.
@@ -148,7 +148,7 @@ If you run the program now, you'll see... nothing! Don't worry, this is because 
 cam.translateFB(-2.0f); // FB = forward/backward
 ```
 Now, we can see the triangle again:
-![Image 2](https://github.com/jopo86/onyx/blob/master/tutorial_images/02.png)  
+![Image 2](https://github.com/jopo86/onyx/blob/release/tutorial_images/02.png)  
 
 You may notice that its proportions have changed a bit. This is because, with our camera, the side lengths of the triangle are now truly 1 unit each - before they were 1 times a percentage of the screen width or height, so it was wider than it was tall.  
 
@@ -196,7 +196,7 @@ Onyx::Renderable cube = Onyx::Renderable::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0
 renderer.add(cube);
 ```
 Nice!  
-![Image 3](https://github.com/jopo86/onyx/blob/master/tutorial_images/03.png)  
+![Image 3](https://github.com/jopo86/onyx/blob/release/tutorial_images/03.png)  
 It doesn't really look like a cube though, right? That's because there's no shading on the sides, it's just a blob of red. Hang tight, you'll learn about lighting in the advanced tutorial!  
 
 Here's all the source code up to this point:
@@ -301,7 +301,7 @@ Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/containe
 Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 ```
 Now the cube should look like a container:  
-![Image 4](https://github.com/jopo86/onyx/blob/master/tutorial_images/04.png)  
+![Image 4](https://github.com/jopo86/onyx/blob/release/tutorial_images/04.png)  
 
 ## Text Rendering
 The last thing we are going to cover in the basic tutorial is text rendering. To render text, we use a different type of renderable - a `TextRenderable`. Before we create one, though we need to create a font. In the resources/fonts folder, the Roboto font is installed. Let's include `Onyx/TextRenderable.h` and load the font in, passing the filepath and font size.  
@@ -319,7 +319,7 @@ Onyx::TextRenderable hello("Hello, World!", roboto, Vec4::Red());
 renderer.add(hello);
 ```
 Running the program should yield this:  
-![Image 5](https://github.com/jopo86/onyx/blob/master/tutorial_images/05.png)  
+![Image 5](https://github.com/jopo86/onyx/blob/release/tutorial_images/05.png)  
 
 Now, let's have it tell us something useful. Let's make an FPS counter, this time on the top left of the screen. However, while the top left would be (0, 720), the coordinate you enter is the bottom left of the text that is rendered, so we need to lower it - specifically by the size of the text. Let's also add a little bit of padding (distance from edge) so it looks nicer, maybe 20 pixels. So the coordinates of our text will be (20, 720 - font size - 20). I'm going to make it a cyan color this time, to go well with the background.  
 ```cpp
@@ -336,7 +336,7 @@ fpsCounter.setText("FPS: " + std::to_string(window.getFPS())); // may need to #i
 Note that setting the text of a text renderable is a costly function performance-wise, because the mesh of each character needs to be regenerated. Only change the text (and/or font) of a text renderable if necessary, like right now.  
 
 Now we should have a nice FPS counter on the top of the screen.  
-![Image 6](https://github.com/jopo86/onyx/blob/master/tutorial_images/06.png)  
+![Image 6](https://github.com/jopo86/onyx/blob/release/tutorial_images/06.png)  
 Your FPS should fluctuate around the default FPS of the monitor you're using.  
 It is a little further from the top than it is from the left, so feel free to adjust the positioning; lowering it by the size of the text doesn't seem to be a perfect solution.  
 
