@@ -1,15 +1,13 @@
-# Onyx - Documentation & Guides
+# Onyx - Guides
 Boring old documentation for every function can be found as DoxyGen documentation in the code. However, here, you will find useful guides for different classes/namespaces.  
 - [Window Guide](#window-guide)
 - [Input Guide](#input-guide)
 - [Rendering Guide](#rendering-guide)
+- [Debugging Guide](#debugging-guide)
 
 # Window Guide
 Windows are represented by an object of the `Window` class. The library must be initialized before creating a window.  
-[Window Properties](#window-properties) | 
-[How to Use](#how-to-use) | 
-[Useful Functions](#useful-functions) | 
-[Window Icons](#window-icons)
+[Window Properties](#window-properties) | [How to Use](#how-to-use) | [Useful Functions](#useful-functions) | [Window Icons](#window-icons)
 
 ### Window Properties
 Windows are created with the `WindowProperties` struct, containing many useful options, most of which can be changed at any time. The properties are as follows:
@@ -81,4 +79,8 @@ window.setIcon(icon);
 icon.dispose();
 ```  
 
-# Input Guide
+# Input Guide  
+
+# Rendering Guide  
+
+# Debugging Guide
