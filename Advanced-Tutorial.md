@@ -401,4 +401,4 @@ santaHat.setPosition(Vec2(1280 / 2, 720 / 2));
 ![Image 20](https://github.com/jopo86/onyx/blob/release/tutorial_images/20.gif)  
 Much better.  
 
-## More Coming Soon!
+Well, that's going to be it for the advanced tutorial. For more tutorial-like practice and experience with Onyx, check out [Guides](https://github.com/jopo86/onyx/wiki/guides)!
