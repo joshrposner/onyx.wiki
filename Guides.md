@@ -80,6 +80,40 @@ icon.dispose();
 ```  
 
 # Input Guide  
+Input handling is done with an `InputHandler` object. To create one, pass the desired window to its constructor.  
+
+Every frame, `update()` must be called on the input handler. This updates deltas and key cooldowns.  
+
+### Keyboard Input
+Keys are represented by the `Key` enum. All keys have a current _state_, represented by the `KeyState` enum. States may be any of the following:  
+```cpp
+KeyState::Untouched // all keys & mouse buttons start with this
+KeyState::Release
+KeyState::Press // whether the key/button is held down, not long enough to be considered repeated
+KeyState::Repeat // whether the key/button is held down long enough to be considered repeated
+```  
+
+You can query the state of a key with any of the following `InputHandler` member functions:  
+```cpp
+KeyState getKeyState(Key);
+bool isKeyPressed(Key);
+bool isKeyRepeated(Key);
+bool isKeyDown(Key); // pressed OR repeated
+```
+
+### Mouse Input
+Mouse buttons are represented by the `MouseButton` enum. They have `KeyState`s just like keys, and their states can be queried in pretty much the exact same way:  
+```cpp
+KeyState getMouseButtonState(MouseButton);
+bool isMouseButtonPressed(MouseButton);
+bool isMouseButtonRepeated(MouseButton);
+bool isMouseButtonDown(MouseButton); // pressed OR repeated
+```  
+
+The position of the cursor in screen coordinates, where (0, 0) is the bottom-left of the window, can be accessed with `getMousePos()`, returning a 2-component double vector of coordinates. The change in mouse position since the last update can be accessed with `getMouseDeltas()`, and the change in scrolling since the last update can be accessed with `getScrollDeltas()`, both also returning a `DVec2`.  
+
+### Cooldowns
+Cooldown durations can be put in place for any key or mouse button. To add a cooldown, use `setKeyCooldown(Key, float)` and `setMouseButtonCooldown(MouseButton, float)`, the second argument being the cooldown duration in seconds. After a cooldown is set, it will be in place permanently until otherwise set. The key/mb's state will remain accurate, regardless of cooldowns, but state-querying functions that return a boolean will factor in the cooldown, and they will return true if the key/mb is down and the cooldown has run out, but if the cooldown has not run out they will return false.  
 
 # Rendering Guide  
 
