@@ -81,8 +81,8 @@ icon.dispose();
 
 # Input Guide  
 Input handling is done with an `InputHandler` object. To create one, pass the desired window to its constructor.  
-
 Every frame, `update()` must be called on the input handler. This updates deltas and key cooldowns.  
+[Keyboard Input](#keyboard-input) | [Mouse Input](mouse-input) | [Cooldowns](#cooldowns)
 
 ### Keyboard Input
 Keys are represented by the `Key` enum. All keys have a current _state_, represented by the `KeyState` enum. States may be any of the following:  
