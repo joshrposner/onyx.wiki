@@ -1,5 +1,5 @@
 # Onyx - Guides
-Boring old documentation for every function can be found as DoxyGen documentation in the code. However, here, you will find useful guides for different classes/namespaces.  
+Boring old documentation for every function can be found in the code headers themselves. However, here, you will find useful guides for different classes/namespaces.  
 - [Window Guide](#window-guide)
 - [Input Guide](#input-guide)
 - [Rendering Guide](#rendering-guide)
