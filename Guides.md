@@ -29,7 +29,7 @@ Windows are created with the `WindowProperties` struct, containing many useful o
 ### How to Use
 Once a window is created using the constructor with a `WindowProperties` struct as its argument, it must be initialized using `init()` to initialize OpenGL (if another window has not already initialized it). Once the window is initialized, it can be displayed and used to render to. To create a mainloop for rendering to the window, loop while `isOpen()` is true. In the loop, call `startRender()`, render, and then call `endRender()`. Dispose of the window before the library is terminated.  
 ```cpp
-Onyx::Window window(Onyx::WindowProperties{/*...*/});
+Onyx::Window window(Onyx::WindowProperties{/*...*/});  // need to have C++17 or higher to initialize WindowProperties struct anonymously like this
 window.init();
 
 // ...
