@@ -55,7 +55,7 @@ Now, let's create a window. We will use the `Window` class, so include `Onyx/Win
 ```cpp
 // after Onyx initialization
 Onyx::Window window(
-    Onyx::WindowProperties{ 
+    Onyx::WindowProperties{ // need to have C++17 or higher to initialize like this
         .title = "Onyx Tutorial", 
         .width = 1280, 
         .height = 720
