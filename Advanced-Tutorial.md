@@ -19,7 +19,7 @@ int main()
     Onyx::Init(errorHandler);
 
     Onyx::Window window(
-        Onyx::WindowProperties{ 
+        Onyx::WindowProperties{  // need to have C++17 or higher to initialize like this
             .title = "Onyx Tutorial", 
             .width = 1280, 
             .height = 720,
