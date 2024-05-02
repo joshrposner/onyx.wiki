@@ -103,7 +103,7 @@ _Keep in mind that object colors are multiplied by the light color, so if one of
 ```cpp
 // replace renderer creation
 Onyx::Lighting lighting(Vec3(1.0f, 1.0f, 1.0f), 0.3f, Vec3(0.2f, -1.0f, -0.3f));
-Onyx::Renderer renderer(window, cam, lighting);
+Onyx::Renderer renderer(cam, lighting);
 ```  
 If you move a little to the right after starting the program, you should see this:  
 ![Image 8](https://github.com/jopo86/onyx/blob/release/tutorial_images/08.png)  
