@@ -80,7 +80,7 @@ icon.dispose();
 ```  
 
 # Input Guide  
-Input handling is done with an `InputHandler` object. To create one, pass the desired window to its constructor.  
+Input handling is done with an `InputHandler` object. After creating an object, it must be linked to a window with `Window::linkInputHandler()`.
 Every frame, `update()` must be called on the input handler. This updates deltas and key cooldowns.  
 [Keyboard Input](#keyboard-input) | [Mouse Input](mouse-input) | [Cooldowns](#cooldowns)
 
