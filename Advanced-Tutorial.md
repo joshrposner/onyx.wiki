@@ -19,7 +19,7 @@ int main()
     Onyx::Init(errorHandler);
 
     Onyx::Window window(
-        Onyx::WindowProperties{  // need to have C++17 or higher to initialize like this
+        Onyx::WindowProperties{ 
             .title = "Onyx Tutorial", 
             .width = 1280, 
             .height = 720,
@@ -28,19 +28,22 @@ int main()
     );
     window.init();
 
-    Onyx::InputHandler input(window);
+    Onyx::InputHandler input;
+    window.linkInputHandler(input);
 
     Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
     Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 
-    Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
+    Onyx::Camera cam(Onyx::Projection::Perspective(60.0f, 1280, 720));
+    window.linkCamera(cam);
     cam.translateFB(-2.0f);
 
     Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
     Onyx::TextRenderable fpsCounter("FPS: 0", roboto, Vec4::Cyan());
     fpsCounter.setPosition(Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 20.0f));
 
-    Onyx::Renderer renderer(window, cam);
+    Onyx::Renderer renderer(cam);
+    window.linkRenderer(renderer);
     renderer.add(cube);
     renderer.add(fpsCounter);
 
@@ -81,6 +84,7 @@ int main()
 
     return 0;
 }
+
 
 ```  
 Running this should get the same old textured spinning cube with an FPS counter and position on the top left. Let's get into the big topics of the advanced tutorial!
