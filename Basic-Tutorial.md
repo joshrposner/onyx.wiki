@@ -93,10 +93,11 @@ This should set the background to a nice blue color. Obviously, you can set it t
 Quick note - there is doxygen documentation for all functions. If it's unclear what something does, in most IDEs, you can hover over the function and get a description of it.
 
 ## Input Handling
-Before we get to rendering some stuff, let's detect some key presses. For this, we need an input handler. Include `Onyx/InputHandler.h`. After we create the window, let's create an input handler and bind it to the window by passing it as an argument. Then, in the mainloop, let's test if the escape key is pressed, and if it is, let's close the window. We also need to 'update' the input handler every frame.
+Before we get to rendering some stuff, let's detect some key presses. For this, we need an input handler. Include `Onyx/InputHandler.h`. After we create the window, let's create an input handler and 'link' it to the window. Then, in the mainloop, let's test if the escape key is pressed, and if it is, let's close the window. We also need to 'update' the input handler every frame.
 ```cpp
 // after window initialization
-Onyx::InputHandler input(window);
+Onyx::InputHandler input;
+window.linkInputHandler(input);
 
 // beginning of mainloop
 input.update();
@@ -123,12 +124,14 @@ Now it should look something like this:
 ![Image 1](https://github.com/jopo86/onyx/blob/release/tutorial_images/01.png)  
 
 ## 3D World
-To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera bound to our window, and then a renderer bound to our window that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer.
+To go 3D, we need a camera. But to use a camera, we need a ***renderer***. A renderer is a class to organize your renderables and render them from the perspective of a camera. Let's include `Onyx/Renderer.h` and `Onyx/Camera.h`. Let's create a camera linked to our window, and then a renderer linked to our window that uses that camera. Then, add the triangle to the renderer, and instead of calling render on the triangle, let's call it on the renderer.
 ```cpp
 // after triangle creation
-Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
+Onyx::Camera cam(Onyx::Projection::Perspective(60.0f, 1280, 720));
+window.linkCamera(cam);
 
-Onyx::Renderer renderer(window, cam); // the camera doesn't actually remember the window we gave it, so we have to give it to the renderer as well.
+Onyx::Renderer renderer(cam);
+window.linkRenderer(renderer);
 renderer.add(triangle);
 
 // mainloop, after input handling but before rendering
@@ -226,14 +229,17 @@ int main()
     );
     window.init();
 
-    Onyx::InputHandler input(window);
+    Onyx::InputHandler input;
+    window.linkInputHandler(input);
 
     Onyx::Renderable cube = Onyx::Renderable::ColoredCube(1.0f, Vec3(1.0f, 0.0f, 0.0f));
 
-    Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
+    Onyx::Camera cam(Onyx::Projection::Perspective(60.0f, 1280, 720));
+    window.linkCamera(cam);
     cam.translateFB(-2.0f);
 
-    Onyx::Renderer renderer(window, cam);
+    Onyx::Renderer renderer(cam);
+    window.linkRenderer(renderer);
     renderer.add(cube);
 
     input.setCursorLock(true);
@@ -367,19 +373,22 @@ int main()
     );
     window.init();
 
-    Onyx::InputHandler input(window);
+    Onyx::InputHandler input;
+    window.linkInputHandler(input);
 
     Onyx::Texture container = Onyx::Texture::Load(Onyx::Resources("textures/container.jpg"));
     Onyx::Renderable cube = Onyx::Renderable::TexturedCube(1.0f, container);
 
-    Onyx::Camera cam(window, Onyx::Projection::Perspective(60.0f, 1280, 720));
+    Onyx::Camera cam(Onyx::Projection::Perspective(60.0f, 1280, 720));
+    window.linkCamera(cam);
     cam.translateFB(-2.0f);
 
     Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
     Onyx::TextRenderable fpsCounter("FPS: 0", roboto, Vec4::Cyan());
     fpsCounter.setPosition(Vec2(20.0f, window.getBufferHeight() - roboto.getSize() - 20.0f));
 
-    Onyx::Renderer renderer(window, cam);
+    Onyx::Renderer renderer(cam);
+    window.linkRenderer(renderer);
     renderer.add(cube);
     renderer.add(fpsCounter);
 
