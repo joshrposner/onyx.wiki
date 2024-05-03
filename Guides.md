@@ -198,3 +198,4 @@ UI Renderables are simply renderables that ignore the camera, and are just rende
 You may have guessed it, models are rendered using the `ModelRenderable` class. However, this requires loading a `Model` with its static `LoadOBJ()` function - only the OBJ format is currently supported. Once again, model loading & rendering is covered in-depth in the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial#model-loading).  
 
 # Debugging Guide
+Workin on it
