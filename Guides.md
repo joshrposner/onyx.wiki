@@ -1,5 +1,5 @@
 # Onyx - Guides
-Boring old documentation for every function can be found in the code headers themselves. However, here, you will find useful guides covering the use of the library and it's main classes. However, if you are new to the library, I strongly recommend checking out the [Basic Tutorial](https://github.com/jopo86/onyx/wiki/Basic-Tutorial) and [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) first.  
+Boring old documentation for every function can be found in the code headers themselves. Here, though, you will find useful guides covering the use of the library and it's main classes. However, if you are new to the library, I strongly recommend checking out the [Basic Tutorial](https://github.com/jopo86/onyx/wiki/Basic-Tutorial) and [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) first.  
 
 Guides:
 - [Window Guide](#window-guide)
