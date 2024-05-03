@@ -130,6 +130,8 @@ Cooldown durations can be put in place for any key or mouse button. To add a coo
 # Rendering Guide  
 Rendering is achieved through the use of `Renderable` classes, a `Renderer`, and a `Camera` (not technically necessary). You can render normal 3D objects with the `Renderable` class, UI elements with the `UiRenderable` class, and text with the `TextRenderable` class.  
 
+[Camera](#camera) | [Renderer/Lighting](#renderer/lighting) | [Renderables](#renderables) | [UI Renderables](#ui-renderables) | [Text Renderables](#text-renderables) | [Model Loading & Rendering](#model-loading-&-rendering)
+
 ### Camera
 After initializing the library and creating a window, we can begin to set up the renderer. The renderer, ideally, uses a `Camera` and `Lighting`. Creating a camera involves specifying the `Projection` to use, which is either _orthographic_ or _perspective_. Orthographic means objects do not get smaller as they get further away, and perspective means they do. So, you would basically just use orthographic for 2D games and perspective for 3D ones, unless you choose to do otherwise for some reason. Perspective involves specifying a field of view and screen dimensions (which will be updated when the window is resized, as long as the camera is linked to the window), while orthographic involves screen dimensions (also updated accordingly). The `Projection` constructor is not used, it instead uses the static `Perspective` and `Orthographic` functions.  
 
