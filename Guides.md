@@ -1,9 +1,21 @@
 # Onyx - Guides
-Boring old documentation for every function can be found in the code headers themselves. However, here, you will find useful guides covering the use of the library and it's main classes.  
+Boring old documentation for every function can be found in the code headers themselves. However, here, you will find useful guides covering the use of the library and it's main classes. However, if you are new to the library, I strongly recommend checking out the [Basic Tutorial](https://github.com/jopo86/onyx/wiki/Basic-Tutorial) and [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial) first.  
+
+Guides:
 - [Window Guide](#window-guide)
 - [Input Guide](#input-guide)
 - [Rendering Guide](#rendering-guide)
-- [Debugging Guide](#debugging-guide)
+- [Debugging Guide](#debugging-guide)  
+
+### Core
+Important but self-explanatory core functions include:
+```cpp
+// all functions listed here are in the Onyx namespace
+void Init();
+void Init(ErrorHandler&); // uses specified error handler for the lifetime of the library, see Debugging Guide for more info
+void Demo();
+void Terminate();
+```
 
 # Window Guide
 Windows are represented by an object of the `Window` class. The library must be initialized before creating a window.  
@@ -116,5 +128,73 @@ The position of the cursor in screen coordinates, where (0, 0) is the bottom-lef
 Cooldown durations can be put in place for any key or mouse button. To add a cooldown, use `setKeyCooldown(Key, float)` and `setMouseButtonCooldown(MouseButton, float)`, the second argument being the cooldown duration in seconds. After a cooldown is set, it will be in place permanently until otherwise set. The key/mb's state will remain accurate, regardless of cooldowns, but state-querying functions that return a boolean will factor in the cooldown, and they will return true if the key/mb is down and the cooldown has run out, but if the cooldown has not run out they will return false.  
 
 # Rendering Guide  
+Rendering is achieved through the use of `Renderable` classes, a `Renderer`, and a `Camera` (not technically necessary). You can render normal 3D objects with the `Renderable` class, UI elements with the `UiRenderable` class, and text with the `TextRenderable` class.  
+
+### Camera
+After initializing the library and creating a window, we can begin to set up the renderer. The renderer, ideally, uses a `Camera` and `Lighting`. Creating a camera involves specifying the `Projection` to use, which is either _orthographic_ or _perspective_. Orthographic means objects do not get smaller as they get further away, and perspective means they do. So, you would basically just use orthographic for 2D games and perspective for 3D ones, unless you choose to do otherwise for some reason. Perspective involves specifying a field of view and screen dimensions (which will be updated when the window is resized, as long as the camera is linked to the window), while orthographic involves screen dimensions (also updated accordingly). The `Projection` constructor is not used, it instead uses the static `Perspective` and `Orthographic` functions.  
+
+If perspective projection is used, coordinates will be sort of arbitrary units which you can choose what to do with. It's all relative anyways, so you could make 1 unit = 1 meter in your game, or you could make 100 units = 1 meter and make all the objects large and the movement speed fast. If orthographic projection is used, however, XY coordinates refer directly to pixels on your screen, with the Z coordinate still being arbitrary - but the Z coordinate will have no effect since objects will not change size if further away. (Unless you rotate the camera, then the Z coordinate can be seen but it will just look strange since it's orthographic.)  
+
+You can also specify a pitch limit for the camera (the max degrees you can look up or down), but it is set to 88 degrees by default. Like the input handler, it needs to be linked to a window so the dimensions of the projection can be updated.  
+Sample code for creating a camera:
+```cpp
+Onyx::Camera cam(Onyx::Projection::Perspective(60.0f, 1280, 720), 89.0f);
+window.linkCamera(cam);
+```  
+
+The camera needs to be updated every frame with `update()` to apply transformations. Speaking of transformations, here is how you may transform the camera:  
+```cpp
+void translateLR(float dist); // translates left(-)/right(+) by dist, IS NOT the same as moving along the global x-axis.
+void translateUD(float dist); // translates up(+)/down(-) by dist, IS the same as moving along the global y-axis.
+void translateFB(float dist); // translates forward(+)/backward(-) by dist, IS NOT the same as moving along the global z-axis.
+void translate(Vec3 LR_UD_FB); // combines translateLR, UD, and FB into one function
+void translateGlobal(Vec3 xyz); // translates GLOBALLY by xyz, IS the same as moving along global axes
+
+void rotate(float yaw, float pitch); // rotates by specified yaw (horizontal) and pitch (vertical) degrees
+void rotate(float yaw, float pitch, Vec3 origin); // rotates around an origin, CURRENTLY BUGGED - SEE ISSUES
+// and there are separate pitch() and yaw() functions
+
+void lookAt(Vec3 target); // automatically rotates the camera so it is looking at the specified point
+```
+
+### Renderer/Lighting
+Before creating the renderer, we can create the (optional) `Lighting` object and assign it to the renderer. Onyx supports basic ambient and directional lighting. The `Lighting` constructor takes a color, ambient strength, and direction. The color of the lighting is multiplied by the color of the object it hits, which is important to keep in mind because if any RGB channel of the lighting's color is zero then that channel will never get shown on any object. So, for colored light, make the channels you don't want just a little less prominent, not zero or anything close to it. Ambient strength is the brightness of an object where no light is hitting it, on a scale of 0-1. It can be whatever you want; I like keeping it around 0.3-0.4. The direction is just a vector specifying the direction the light is going, it's a little mathy to think about so I recommend just using this: (-0.2, -1, -0.3).  
+
+Once lighting is created, a renderer can be created, using a reference to the camera and lighting. The renderer also needs to be linked to the window, since it has its own copy of an orthographic projection to render UI, which needs to be updated when the window is resized, just like the camera.  
+```cpp
+// camera creation...
+Onyx::Lighting lighting(Vec3::White(), 0.3f, Vec3(-0.2f, -1.0f, -0.3f));
+Onyx::Renderer renderer(cam, lighting);
+window.linkRenderer(renderer);
+```  
+
+To actually render something, we add different types of _renderables_ to the renderer, and call `renderer.render()` in between `window.startRender()` and `window.endRender()`. Also, remember to dispose of the renderer when you're done with it!  
+
+### Renderables
+To render normal 3D objects, the `Renderable` class is used. To create a custom renderable, you may give its constructor a `Mesh`, `Shader`, and/or `Texture`. For in-depth information on custom renderables, see the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial#custom-renderables). Alternatively, you can use one of the many renderable presets, implemented as static functions of the `Renderable` class.  
+
+Rendering a triangle:
+```cpp
+// set up renderer...
+Onyx::Renderable triangle = Onyx::Renderable::ColoredTriangle(1.0f, Vec3::Red());
+renderer.add(triangle);
+
+// ... in mainloop
+window.startRender();
+renderer.render();
+window.endRender();
+
+// ... before program exits
+renderer.dispose();
+```  
+
+### UI Renderables
+UI Renderables are simply renderables that ignore the camera, and are just rendered orthographically. There are no presets (yet) for the `UiRenderable` class, you have to specify a `Mesh` for it and then either a color or texture. UI Renderables, as well as all other types of renderables, are added to the renderer with its overloaded `add()` function. See the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial#ui-user-interface) for in-depth information on UI rendering.  
+
+### Text Renderables
+`TextRenderable`s are UI elements specifically meant to render text. However, they also depend on a `Font` object. Text rendering is covered in-depth in the [Basic Tutorial](https://github.com/jopo86/onyx/wiki/Basic-Tutorial#text-rendering).  
+
+### Model Loading & Rendering
+You may have guessed it, models are rendered using the `ModelRenderable` class. However, this requires loading a `Model` with its static `LoadOBJ()` function - only the OBJ format is currently supported. Once again, model loading & rendering is covered in-depth in the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial#model-loading).  
 
 # Debugging Guide
