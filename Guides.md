@@ -201,6 +201,7 @@ You may have guessed it, models are rendered using the `ModelRenderable` class. 
 
 # Debugging Guide
 The easiest way to catch errors is with the `ErrorHandler` class, used before Onyx is initialized. Onyx can catch most errors that occur in the backends, as well as some errors in the way a user is using the library.  
+[Errors](#errors) | [Warnings](#warnings) | [Error Handler](#error-handler) | [Custom Error Handling](#custom-error-handling)  
 
 ### Errors
 Errors are represented by the `Error` struct. They consist of a source function, the exact function the error came from; a message, providing specific information about the error; and (most of the time) information on how to fix the error. The error handler, by default, logs all this information in a formatted manner.  
@@ -208,6 +209,7 @@ Errors are represented by the `Error` struct. They consist of a source function,
 ### Warnings
 Warnings are represented by the `Warning` struct. They consist of everything an error does, as well as a severity level - represented by the `Warning::Severity` enum class, which can either be `Low`, `Med`, or `High`. The error handler also logs all this information, including the severity, in a formatted manner.  
 
+### Error Handler
 Error handlers should be created before the library is initialized, and then passed to the initialization function. When creating an error handler, we can specify whether to log warnings, whether to log errors, and the minimum warning severity to log. After creating it, we initialize the library and pass it as an argument. It is recommended, in the development stage, that you simply log all warnings and errors.  
 
 Sample error handler creation:  
@@ -216,7 +218,7 @@ Onyx::ErrorHandler errorHandler(true, true, Warning::Severity::Med); // log all 
 Onyx::Init(errorHandler);
 ```
 
-### Error/Warning Callbacks
+### Custom Error Handling
 If you want to handle errors/warnings in your own way, you can do so with error & warning _callbacks_. These callbacks are defined as follows:  
 Error Callback: `void (const Onyx::Error&)`  
 Warning Callback: `void (const Onyx::Warning&)`  
