@@ -200,4 +200,28 @@ UI Renderables are simply renderables that ignore the camera, and are just rende
 You may have guessed it, models are rendered using the `ModelRenderable` class. However, this requires loading a `Model` with its static `LoadOBJ()` function - only the OBJ format is currently supported. Once again, model loading & rendering is covered in-depth in the [Advanced Tutorial](https://github.com/jopo86/onyx/wiki/Advanced-Tutorial#model-loading).  
 
 # Debugging Guide
-Workin on it
+The easiest way to catch errors is with the `ErrorHandler` class, used before Onyx is initialized. Onyx can catch most errors that occur in the backends, as well as some errors in the way a user is using the library.  
+
+### Errors
+Errors are represented by the `Error` struct. They consist of a source function, the exact function the error came from; a message, providing specific information about the error; and (most of the time) information on how to fix the error. The error handler, by default, logs all this information in a formatted manner.  
+
+### Warnings
+Warnings are represented by the `Warning` struct. They consist of everything an error does, as well as a severity level - represented by the `Warning::Severity` enum class, which can either be `Low`, `Med`, or `High`. The error handler also logs all this information, including the severity, in a formatted manner.  
+
+Error handlers should be created before the library is initialized, and then passed to the initialization function. When creating an error handler, we can specify whether to log warnings, whether to log errors, and the minimum warning severity to log. After creating it, we initialize the library and pass it as an argument. It is recommended, in the development stage, that you simply log all warnings and errors.  
+
+Sample error handler creation:  
+```cpp
+Onyx::ErrorHandler errorHandler(true, true, Warning::Severity::Med); // log all errors, log only warnings of medium or higher severity
+Onyx::Init(errorHandler);
+```
+
+### Error/Warning Callbacks
+If you want to handle errors/warnings in your own way, you can do so with error & warning _callbacks_. These callbacks are defined as follows:  
+Error Callback: `void (const Onyx::Error&)`  
+Warning Callback: `void (const Onyx::Warning&)`  
+So they are simply void functions that receive an error/warning.  
+
+You can set these callbacks with `ErrorHandler::setWarningCallback()` and `setErrorCallback()`, simply pass the name of your callback function as the argument. In the functions, you can access the values of the error/warning structs directly, namely: `sourceFunction`, `message`, `howToFix`, all strings, and then (for warnings only) `severity`, which is of enum class `Warning::Severity`.  
+
+A quick note about callbacks - the callback functions have to be static, so they can't be nonstatic members of a class, which is not desirable if you are using a class to represent your game. Onyx provides the _user pointer_ system to mitigate this - in your game class, you can call `Onyx::SetUserPtr(this)`, and then in any static callback function, you can access your game class with `Onyx::GetUserPtr()`, casting it to a pointer of your game class.
