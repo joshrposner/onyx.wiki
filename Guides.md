@@ -13,7 +13,6 @@ Important but self-explanatory core functions include:
 // all functions listed here are in the Onyx namespace
 void Init();
 void Init(ErrorHandler&); // uses specified error handler for the lifetime of the library, see Debugging Guide for more info
-void Demo();
 void Terminate();
 ```
 
