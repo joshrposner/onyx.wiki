@@ -184,9 +184,9 @@ Onyx::Mesh mesh(
     Onyx::IndexBuffer(indices, sizeof(indices))
 );
 ```
-They are called _buffers_ because the information they hold is temporary. If you aren't the one who created the vertex buffer (like when we use presets), it may be deleted at any time after the mesh is created. Because of this, Onyx does not allow access to the data given to the buffers after they are created. However, if you are the one who created them, you are in control of the data they were given, and if the arrays you provide are allocated on the heap it is still your responsibility to free that memory.  
+They are called _buffers_ because the information they hold is temporary. If you aren't the one who created the vertex buffer (like when we use the presets), it may be deleted at any time after the mesh is created. Because of this, Onyx does not allow access to the data given to the buffers after they are created. However, if you are the one who created them, you are in control of the data they were given, and if the arrays you provide are allocated on the heap it is still your responsibility to free that memory.  
 
-Shader names consist of the vertex format they are designed for, as well as an underscore and any sort of 'extension' they may have. For us, we want a shader designed for the `P` vertex format, and we want to choose the color of the object. So, we will use the `P_Color` shader preset with the color we want, I'm gonna use green. (There are also shaders for UI, their names do not begin with vertex formats.)  
+Shader names consist of the vertex format they are designed for, as well as an underscore and any sort of 'extension' they may have. For us, we want a shader designed for the `P` vertex format, and we want to choose the color of the object. So, we will use the `P_Color` shader preset with the color we want, I'm gonna use green.   
 ```cpp
 Onyx::Shader shader = Onyx::Shader::P_Color(Vec4::Green());
 ```  
