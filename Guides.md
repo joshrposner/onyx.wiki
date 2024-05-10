@@ -93,7 +93,7 @@ icon.dispose();
 # Input Guide  
 Input handling is done with an `InputHandler` object. After creating an object, it must be linked to a window with `Window::linkInputHandler()`.
 Every frame, `update()` must be called on the input handler. This updates deltas and key cooldowns.  
-[Keyboard Input](#keyboard-input) | [Mouse Input](mouse-input) | [Cooldowns](#cooldowns)
+[Keyboard Input](#keyboard-input) | [Mouse Input](#mouse-input) | [Cooldowns](#cooldowns) | [Controller Input](#controller-gamepad-input)
 
 ### Keyboard Input
 Keys are represented by the `Key` enum. All keys have a current _state_, represented by the `KeyState` enum. States may be any of the following:  
@@ -126,10 +126,58 @@ The position of the cursor in screen coordinates, where (0, 0) is the bottom-lef
 ### Cooldowns
 Cooldown durations can be put in place for any key or mouse button. To add a cooldown, use `setKeyCooldown(Key, float)` and `setMouseButtonCooldown(MouseButton, float)`, the second argument being the cooldown duration in seconds. After a cooldown is set, it will be in place permanently until otherwise set. The key/mb's state will remain accurate, regardless of cooldowns, but state-querying functions that return a boolean will factor in the cooldown, and they will return true if the key/mb is down and the cooldown has run out, but if the cooldown has not run out they will return false.  
 
+### Controller/Gamepad Input  
+Added as of v1.1, getting input events from a controller is a little different than a keyboard or mouse. When Onyx is initialized, it creates up to 16 `Gamepad` objects based on the controllers connected to the system, stored as a vector of `Gamepad`s. This vector can be accessed with `InputHandler::getGamepads()`, returning a const reference to the vector.  
+
+The `Gamepad` class contains the following relevant info: a name, an array of button states, and an array of axis states. The name, not likely to be unique, can be retrieved with `Gamepad::getName()`. The states of buttons and axes are not the same as that of keys/mouse buttons, so they do not have their own `getButtonState` or `getAxisState` functions, the gamepad instead has `isButtonPressed`, which returns true or false, and `getAxis`, which returns a float ranging from 0-1 (explained below).  
+
+The arguments of `isButtonPressed` and `getAxis` are an `Onyx::GamepadButton` and `Onyx::GamepadAxis`, respectively. Gamepad buttons include: A, B, X, Y, Cross, Circle, Square, Triangle, LeftBumper, RightBumper, Back, Start, Guide, LeftStick, RightStick, DpadUp, DpadRight, DpadDown, and DpadLeft. Cross, Circle, Square, and Triangle are identical to A, B, X, and Y, respectively. Gamepad axes include: LeftX, LeftY, RightX, RightY, LeftTrigger, and RightTrigger.  
+
+Here is an example of how gamepad input may be processed (this is how it is processed in the demo):
+```cpp
+// before mainloop
+const double MOVE_SPEED = 6.0; //       choose whatever you want here, I like these values
+const double MOUSE_SENS = 30.0; //      ^
+//                                      ^
+const float DEAD_ZONE_LEFT = 0.1f; //   ^
+const float DEAD_ZONE_RIGHT = 0.1f; //  ^
+
+// in mainloop
+float lsx = 0.0f, lsy = 0.0f, rsx = 0.0f, rsy = 0.0f;
+bool a = false, b = false, x = false, y = false, rs = false;
+
+for (const Gamepad& gp : input.getGamepads())
+{
+    if (abs(gp.getAxis(GamepadAxis::LeftX)) > lsx) lsx = gp.getAxis(GamepadAxis::LeftX); // choose the greatest influence for each axis between all the controllers
+    if (abs(gp.getAxis(GamepadAxis::LeftY)) > lsy) lsy = gp.getAxis(GamepadAxis::LeftY); //   ^
+    if (abs(gp.getAxis(GamepadAxis::RightX)) > rsx) rsx = gp.getAxis(GamepadAxis::RightX); // ^ 
+    if (abs(gp.getAxis(GamepadAxis::RightY)) > rsy) rsy = gp.getAxis(GamepadAxis::RightY); // ^
+    if (gp.isButtonPressed(GamepadButton::A)) a = true;
+    if (gp.isButtonPressed(GamepadButton::B)) b = true;
+    if (gp.isButtonPressed(GamepadButton::X)) x = true;
+    if (gp.isButtonPressed(GamepadButton::Y)) y = true;
+    if (gp.isButtonPressed(GamepadButton::RightStick)) rs = true;
+}
+
+lsx = abs(lsx) < DEAD_ZONE_LEFT ? 0.0f : lsx;
+lsy = abs(lsy) < DEAD_ZONE_LEFT ? 0.0f : lsy;
+rsx = abs(rsx) < DEAD_ZONE_RIGHT ? 0.0f : rsx;
+rsy = abs(rsy) < DEAD_ZONE_RIGHT ? 0.0f : rsy;
+
+// 'cam' is the camera, 'dt' is delta time
+cam.translateFB(MOVE_SPEED * dt * lsy);
+cam.translateLR(MOVE_SPEED * dt * lsx);
+if (a) cam.translateUD(MOVE_SPEED * dt);
+if (b || rs) cam.translateUD(-MOVE_SPEED * dt);
+cam.rotate(MOUSE_SENS * 10.0f * dt * rsx, MOUSE_SENS * 10.0f * dt * rsy); // the 10.0f is just an arbitrary value that works well
+```  
+
+Gamepads also have the `isConnected()` function. If a gamepad created on initialization is disconnected (and/or reconnected) while the program is running, this value will be updated. Disconnected gamepads are not removed from the vector to preserve order. If a new gamepad is connected after initialization, nothing will happen (this is subject to change soon) unless `InputHandler::refreshGamepads` is called - then a new `Gamepad` will be constructed for it, and it will be added to the end of the vector.  
+
 # Rendering Guide  
 Rendering is achieved through the use of `Renderable` classes, a `Renderer`, and a `Camera` (not technically necessary). You can render normal 3D objects with the `Renderable` class, UI elements with the `UiRenderable` class, and text with the `TextRenderable` class.  
 
-[Camera](#camera) | [Renderer/Lighting](#rendererlighting) | [Renderables](#renderables) | [UI Renderables](#ui-renderables) | [Text Renderables](#text-renderables) | [Model Loading & Rendering](#model-loading--rendering)
+[Camera](#camera) | [Renderer/Lighting/Fog](#rendererlightingfog) | [Renderables](#renderables) | [UI Renderables](#ui-renderables) | [Text Renderables](#text-renderables) | [Model Loading & Rendering](#model-loading--rendering)
 
 ### Camera
 After initializing the library and creating a window, we can begin to set up the renderer. The renderer, ideally, uses a `Camera` and `Lighting`. Creating a camera involves specifying the `Projection` to use, which is either _orthographic_ or _perspective_. Orthographic means objects do not get smaller as they get further away, and perspective means they do. So, you would basically just use orthographic for 2D games and perspective for 3D ones, unless you choose to do otherwise for some reason. Perspective involves specifying a field of view and screen dimensions (which will be updated when the window is resized, as long as the camera is linked to the window), while orthographic involves screen dimensions (also updated accordingly). The `Projection` constructor is not used, it instead uses the static `Perspective` and `Orthographic` functions.  
@@ -158,8 +206,12 @@ void rotate(float yaw, float pitch, Vec3 origin); // rotates around an origin, C
 void lookAt(Vec3 target); // automatically rotates the camera so it is looking at the specified point
 ```
 
-### Renderer/Lighting
-Before creating the renderer, we can create the (optional) `Lighting` object and assign it to the renderer. Onyx supports basic ambient and directional lighting. The `Lighting` constructor takes a color, ambient strength, and direction. The color of the lighting is multiplied by the color of the object it hits, which is important to keep in mind because if any RGB channel of the lighting's color is zero then that channel will never get shown on any object. So, for colored light, make the channels you don't want just a little less prominent, not zero or anything close to it. Ambient strength is the brightness of an object where no light is hitting it, on a scale of 0-1. It can be whatever you want; I like keeping it around 0.3-0.4. The direction is just a vector specifying the direction the light is going, it's a little mathy to think about so I recommend just using this: (-0.2, -1, -0.3).  
+### Renderer/Lighting/Fog
+Before creating the renderer, we can create the (optional) `Lighting` and `Fog` (as of v1.1) objects and assign them to the renderer. Onyx supports basic ambient and directional lighting, and linear fog.  
+
+The `Lighting` constructor takes a color, ambient strength, and direction. The color of the lighting is multiplied by the color of the object it hits, which is important to keep in mind because if any RGB channel of the lighting's color is zero then that channel will never get shown on any object. So, for colored light, make the channels you don't want just a little less prominent, not zero or anything close to it. Ambient strength is the brightness of an object where no light is hitting it, on a scale of 0-1. It can be whatever you want; I like keeping it around 0.3-0.4. The direction is just a vector specifying the direction the light is going, it's a little mathy to think about so I recommend just using this: (-0.2, -1, -0.3).  
+
+The `Fog` constructor is much simpler, it takes a start distance, end distance, and color. 
 
 Once lighting is created, a renderer can be created, using a reference to the camera and lighting. The renderer also needs to be linked to the window, since it has its own copy of an orthographic projection to render UI, which needs to be updated when the window is resized, just like the camera.  
 ```cpp
