@@ -213,7 +213,7 @@ The `Lighting` constructor takes a color, ambient strength, and direction. The c
 
 The `Fog` constructor is much simpler, it takes a color, start distance, and end distance. Fog will begin to take effect when the distance between a fragment of an object and the camera is greater then the start distance. Between the start and end distances, the color of the object is mixed with the fog color linearly. At and past the end distance, the object's color is completely the fog color. For most purposes you would want to use the window's background color as the fog color.  
 
-Once lighting is created, a renderer can be created, using a reference to the camera and lighting. The renderer also needs to be linked to the window, since it has its own copy of an orthographic projection to render UI, which needs to be updated when the window is resized, just like the camera.  
+Once lighting and fog are created, a renderer can be created using a reference to the camera, the lighting, and the fog. The renderer also needs to be linked to the window, since it has its own copy of an orthographic projection to render UI, which needs to be updated when the window is resized, just like the camera.  
 ```cpp
 // camera creation...
 Onyx::Lighting lighting(Vec3::White(), 0.3f, Vec3(-0.2f, -1.0f, -0.3f));
