@@ -211,13 +211,14 @@ Before creating the renderer, we can create the (optional) `Lighting` and `Fog` 
 
 The `Lighting` constructor takes a color, ambient strength, and direction. The color of the lighting is multiplied by the color of the object it hits, which is important to keep in mind because if any RGB channel of the lighting's color is zero then that channel will never get shown on any object. So, for colored light, make the channels you don't want just a little less prominent, not zero or anything close to it. Ambient strength is the brightness of an object where no light is hitting it, on a scale of 0-1. It can be whatever you want; I like keeping it around 0.3-0.4. The direction is just a vector specifying the direction the light is going, it's a little mathy to think about so I recommend just using this: (-0.2, -1, -0.3).  
 
-The `Fog` constructor is much simpler, it takes a start distance, end distance, and color. 
+The `Fog` constructor is much simpler, it takes a color, start distance, and end distance. Fog will begin to take effect when the distance between a fragment of an object and the camera is greater then the start distance. Between the start and end distances, the color of the object is mixed with the fog color linearly. At and past the end distance, the object's color is completely the fog color. For most purposes you would want to use the window's background color as the fog color.  
 
 Once lighting is created, a renderer can be created, using a reference to the camera and lighting. The renderer also needs to be linked to the window, since it has its own copy of an orthographic projection to render UI, which needs to be updated when the window is resized, just like the camera.  
 ```cpp
 // camera creation...
 Onyx::Lighting lighting(Vec3::White(), 0.3f, Vec3(-0.2f, -1.0f, -0.3f));
-Onyx::Renderer renderer(cam, lighting);
+Onyx::Fog fog(window.getBackgroundColor(), 10.0f, 20.0f); // start and end distances are just preference obviously
+Onyx::Renderer renderer(cam, lighting, fog);
 window.linkRenderer(renderer);
 ```  
 
