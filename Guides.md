@@ -6,6 +6,7 @@ Guides:
 - [Input Guide](#input-guide)
 - [Rendering Guide](#rendering-guide)
 - [Debugging Guide](#debugging-guide)  
+- [Custom Shaders Guide](#custom-shaders-guide)
 
 ### Core
 Important but self-explanatory core functions include:
@@ -253,7 +254,7 @@ You may have guessed it, models are rendered using the `ModelRenderable` class. 
 
 # Debugging Guide
 The easiest way to catch errors is with the `ErrorHandler` class, used before Onyx is initialized. Onyx can catch most errors that occur in the backends, as well as some errors in the way a user is using the library.  
-[Errors](#errors) | [Warnings](#warnings) | [Error Handler](#error-handler) | [Custom Error Handling](#custom-error-handling)  
+[Errors](#errors) | [Warnings](#warnings) | [Error Handler](#error-handler) | [`Result` Argument](#result-argument) | [Custom Error Handling](#custom-error-handling)  
 
 ### Errors
 Errors are represented by the `Error` struct. They consist of a source function, the exact function the error came from; a message, providing specific information about the error; and (most of the time) information on how to fix the error. The error handler, by default, logs all this information in a formatted manner.  
@@ -268,7 +269,10 @@ Sample error handler creation:
 ```cpp
 Onyx::ErrorHandler errorHandler(true, true, Warning::Severity::Med); // log all errors, log only warnings of medium or higher severity
 Onyx::Init(errorHandler);
-```
+```  
+
+### `Result` Argument  
+Most functions that may cause an error have an additional `bool* result` argument at the end, set to `nullptr` by default. If this argument is provided, the given boolean will be set to true if the function was successful, and false if it was not. This is just an additional way of checking errors, and it is useful for actually responding to errors in your code.  
 
 ### Custom Error Handling
 If you want to handle errors/warnings in your own way, you can do so with error & warning _callbacks_. These callbacks are defined as follows:  
@@ -278,4 +282,17 @@ So they are simply void functions that receive an error/warning.
 
 You can set these callbacks with `ErrorHandler::setWarningCallback()` and `setErrorCallback()`, simply pass the name of your callback function as the argument. In the functions, you can access the values of the error/warning structs directly, namely: `sourceFunction`, `message`, `howToFix`, all strings, and then (for warnings only) `severity`, which is of enum class `Warning::Severity`.  
 
-A quick note about callbacks - the callback functions have to be static, so they can't be nonstatic members of a class, which is not desirable if you are using a class to represent your game. Onyx provides the _user pointer_ system to mitigate this - in your game class, you can call `Onyx::SetUserPtr(this)`, and then in any static callback function, you can access your game class with `Onyx::GetUserPtr()`, casting it to a pointer of your game class.
+A quick note about callbacks - the callback functions have to be static, so they can't be nonstatic members of a class, which is not desirable if you are using a class to represent your game. Onyx provides the _user pointer_ system to mitigate this - in your game class, you can call `Onyx::SetUserPtr(this)`, and then in any static callback function, you can access your game class with `Onyx::GetUserPtr()`, casting it to a pointer of your game class.  
+
+# Custom Shaders Guide
+Shaders are represented by the `Shader` object, and are used by the `Renderable` class to transform and color objects. This section is for those who know how to create shaders using GLSL, the GL Shading Language. There are several ways to create shaders, and we will go over them all in this section.  
+[Source Code (separate)](#source-code-separate) | [Source Code (combined)](#source-code-combined) | [Binary (precompiled)](#binary-precompiled)  
+
+### Source Code (separate)
+One way to create shaders is by writing the separate vertex and fragment shader GLSL code. If the shader source code is hardcoded as a string literal, you can use the `Shader` constructor, taking the vertex and fragment source code as its two arguments (as well as the error-checking `result` argument), to compile a shader out of it. If the code is stored in files, you can take a shortcut by using the shader's static `LoadSource` function, taking the vertex and fragment file paths as its two arguments, again with an additional `result` arg.  
+
+### Source Code (combined)
+This shader creation method is very similar to the previous one, just with a shortcut. You can write the vertex and fragment source code in the same file, separating them with a `#switch` statement (not a GLSL keyword, just unique to Onyx's parser), and then load the shader using the shader's static `LoadSource` function, only taking the combined shader path and a `result` arg.  
+
+### Binary (precompiled)  
+After a shader has been compiled from source code, you can save it as a precompiled binary file with the shader's `saveBinary` function, taking a directory string, filename string, and a `result` arg. It doesn't matter whether there is a slash at the end of the directory, and any extension at the end of the filename will be ignored and replaced with `.bin`. Once the binary file has been saved, a shader can be created from it with the shader's static `LoadBinary` function, taking the filepath and a `result` arg. _Please note - binary shaders saved by Onyx will not be compatible with other applications that may load shader binaries, because Onyx stores the binary format at the start of the file which is ignored by its parser but will not be ignored by third-party parsers._
