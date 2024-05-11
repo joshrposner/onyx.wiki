@@ -176,7 +176,7 @@ cam.rotate(MOUSE_SENS * 10.0f * dt * rsx, MOUSE_SENS * 10.0f * dt * rsy); // the
 Gamepads also have the `isConnected()` function. If a gamepad created on initialization is disconnected (and/or reconnected) while the program is running, this value will be updated. Disconnected gamepads are not removed from the vector to preserve order. If a new gamepad is connected after initialization, nothing will happen (this is subject to change soon) unless `InputHandler::refreshGamepads` is called - then a new `Gamepad` will be constructed for it, and it will be added to the end of the vector.  
 
 # Rendering Guide  
-Rendering is achieved through the use of `Renderable` classes, a `Renderer`, and a `Camera` (not technically necessary). You can render normal 3D objects with the `Renderable` class, UI elements with the `UiRenderable` class, and text with the `TextRenderable` class.  
+Rendering is achieved through the use of `Renderable` classes, a `Renderer`, and a `Camera` (not technically necessary). You can render normal 3D objects with the `Renderable` class, models with the `ModelRenderable` class, UI elements with the `UiRenderable` class, and text with the `TextRenderable` class.  
 
 [Camera](#camera) | [Renderer/Lighting/Fog](#rendererlightingfog) | [Renderables](#renderables) | [UI Renderables](#ui-renderables) | [Text Renderables](#text-renderables) | [Model Loading & Rendering](#model-loading--rendering)
 
