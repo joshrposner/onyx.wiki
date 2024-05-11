@@ -128,7 +128,7 @@ The position of the cursor in screen coordinates, where (0, 0) is the bottom-lef
 Cooldown durations can be put in place for any key or mouse button. To add a cooldown, use `setKeyCooldown(Key, float)` and `setMouseButtonCooldown(MouseButton, float)`, the second argument being the cooldown duration in seconds. After a cooldown is set, it will be in place permanently until otherwise set. The key/mb's state will remain accurate, regardless of cooldowns, but state-querying functions that return a boolean will factor in the cooldown, and they will return true if the key/mb is down and the cooldown has run out, but if the cooldown has not run out they will return false.  
 
 ### Controller/Gamepad Input  
-Added as of v1.1, getting input events from a controller is a little different than a keyboard or mouse. When Onyx is initialized, it creates up to 16 `Gamepad` objects based on the controllers connected to the system, stored as a vector of `Gamepad`s. This vector can be accessed with `InputHandler::getGamepads()`, returning a const reference to the vector.  
+Added as of v1.1, getting input events from a controller is a little different than a keyboard or mouse. When Onyx is initialized, it identifies up to 16 gamepads based on the controllers connected to the system, stored as a vector of `Gamepad` objects. This vector can be accessed with `InputHandler::getGamepads()`, returning a const reference to the vector.  
 
 The `Gamepad` class contains the following relevant info: a name, an array of button states, and an array of axis states. The name, not likely to be unique, can be retrieved with `Gamepad::getName()`. The states of buttons and axes are not the same as that of keys/mouse buttons, so they do not have their own `getButtonState` or `getAxisState` functions, the gamepad instead has `isButtonPressed`, which returns true or false, and `getAxis`, which returns a float ranging from 0-1 (explained below).  
 
@@ -173,7 +173,7 @@ if (b || rs) cam.translateUD(-MOVE_SPEED * dt);
 cam.rotate(MOUSE_SENS * 10.0f * dt * rsx, MOUSE_SENS * 10.0f * dt * rsy); // the 10.0f is just an arbitrary value that works well
 ```  
 
-Gamepads also have the `isConnected()` function. If a gamepad created on initialization is disconnected (and/or reconnected) while the program is running, this value will be updated. Disconnected gamepads are not removed from the vector to preserve order. If a new gamepad is connected after initialization, nothing will happen (this is subject to change soon) unless `InputHandler::refreshGamepads` is called - then a new `Gamepad` will be constructed for it, and it will be added to the end of the vector.  
+Gamepads also have the `isConnected()` function. If a gamepad created on initialization is disconnected (and/or reconnected) while the program is running, this value will be updated. Disconnected gamepads are not removed from the vector to preserve indices. If a gamepad that was not identified on initialization is connected, a the input handler automatically creates a new `Gamepad` object representing said gamepad and adds it to the end of the vector.  
 
 # Rendering Guide  
 Rendering is achieved through the use of `Renderable` classes, a `Renderer`, and a `Camera` (not technically necessary). You can render normal 3D objects with the `Renderable` class, models with the `ModelRenderable` class, UI elements with the `UiRenderable` class, and text with the `TextRenderable` class.  
