@@ -67,4 +67,5 @@ like this:
 shader.setMat4("u_model", model);
 shader.setMat4("u_inverseModel", Onyx::Math::Inverse(model)); // inverse is expensive, you would not want to do this every frame, only when necessary (so when the model is changed)
 ```
+The inverse model is needed to calculate the translation of normal vectors. If the shader you're using doesn't require normal vectors, it won't require an inverse model.
 
