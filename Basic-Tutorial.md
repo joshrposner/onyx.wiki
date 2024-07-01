@@ -310,7 +310,7 @@ Now the cube should look like a container:
 ![Image 4](https://github.com/jopo86/onyx/blob/release/tutorial_images/04.png)  
 
 ## Text Rendering
-The last thing we are going to cover in the basic tutorial is text rendering. To render text, we use a different type of renderable - a `TextRenderable`. Before we create one, though we need to create a font. In the resources/fonts folder, the Roboto font is installed. Let's include `Onyx/TextRenderable.h` and load the font in, passing the filepath and font size.  
+The last thing we are going to cover in the basic tutorial is text rendering. To render text, we use a different type of renderable - a `TextRenderable`. Before we create one, though, we need to create a font. In the resources/fonts folder, the Roboto font is installed. Let's include `Onyx/TextRenderable.h` and load the font in, passing the filepath and font size.  
 ```cpp
 // before mainloop
 Onyx::Font roboto = Onyx::Font::Load(Onyx::Resources("fonts/Roboto/Roboto-Bold.ttf"), 48);
