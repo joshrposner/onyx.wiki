@@ -3,39 +3,9 @@ This is a tutorial that will help you easily get started creating projects with 
 Before we get into the code, we need to set up our project.  
 
 ## Setup
-The pre-compiled binaries provided are compiled on Windows with Visual Studio 2022 for x64 and Release mode, and therefore this setup is specific to Visual Studio. If you choose to compile yourself so you don't have to use VS, be sure to also compile or find pre-compiled binaries for GLFW and FreeType that fit your platform.
-
-Create a new C++ project in Visual Studio. Again, this setup is specific to Visual Studio; you can do whatever you want but can still follow this setup loosely.  
-
-We will need to set up the proper include and library directories, and specify what libraries we will be using.  
-From the download, move/copy the include and lib directories to wherever you want in the solution. Go to the properties page for the project (make sure the dropdowns at the top are All Configurations and All Platforms), and under C/C++ > General, enter the include path in Additional Include Directories. Do the same for Additional Library Directories under Linker > General. Then, under Linker > Input, in Additional Dependencies, add `opengl32.lib`, `glfw3.lib`, `freetype.lib`, and `onyx.lib`. It is also necessary to change your configuration to Release and x64. Lastly, move the resources folder from the download to the project directory (one past the solution directory, unless the solution and project are in the same directory). Alternatively you could move the resources folder wherever you want and specify it with `Onyx::SetResourcePath(<path>)` once we start coding.
-
-If you aren't using VS then you probably know what you're doing, just set the include and lib directories as I have described and link those four libraries, however you may have compiled them.  
-
-Now, to test, create a source file. Include the core library, initialize it with an error handler, run the demo, and terminate the library. Here is how that's done:
-```cpp
-#include <Onyx/Core.h>
-
-int main()
-{
-    Onyx::ErrorHandler errorHandler(true, true);
-    Onyx::Init(errorHandler);
-    Onyx::Demo();
-    Onyx::Terminate();
-
-    return 0;
-}
-```
-
-Hit Ctrl + F5 in Visual Studio to run the program. If everything was done right, the application should start with a demo of a spinning car with some UI. With the basic and advanced tutorials, you will learn how to make this and then some. If it didn't compile, try researching the errors you got.  
-
-If you get an error that a library, specifically 'libcmt.lib,' conflicts with use of other libs, you can go to Project Properties > Linker > Input > Additional Dependencies, and add `/NODEFAULTLIB:libcmt.lib`.  
-
-Also, there may be a bunch of FreeType debug warnings, you can safely ignore these.  
+Use the [Build](https://github.com/jopo86/onyx/wiki/Build) page for detailed download/build instructions.  
 
 ## Start Coding!
-As we have seen, you can run a quick demo with the code above, but let's make something ourselves.  
-
 Starting from a blank slate, include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library using that handler. (If you don't create an error handler, which you may not for production since it would be slightly faster, then you can just call Init() with no arguments.) Let's terminate the library after. All of the code from this point will come before the terminate call.
 ```cpp
 Onyx::ErrorHandler errorHandler(true, true);
