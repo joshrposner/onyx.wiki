@@ -13,6 +13,6 @@ Unfortunately, FreeType depends on two other libraries, so we have to install th
 
 The final library that FreeType depends on is BZip2 which, like I said, does not use CMake, so we have to use its pre-made Makefile - it worked for me, hope it will for you too. [Direct Download](https://sourceware.org/pub/bzip2/bzip2-latest.tar.gz) The folder has a `Makefile` in it, so either on Linux or WSL, run `make` and hope for the best. Its makefile does give you some info along the way. Once that is finished, you should have a `libbz2.a` (I believe not in its own directory, instead piled with everything else) that you can copy and paste to you know where.  
 
-Great, we're done with the dependencies! Now we can get back to Onyx, navigate to the build folder (or create one if it is no longer included on the repo), generate CMake files once again (either MinGW or Unix makefiles) with `cmake -G "MinGW Makefiles" ../`, and then build with `cmake --build .`. Now you can run `./test` and should see the demo run!  
+Great, we're done with the dependencies! Now we can get back to Onyx, navigate to the build folder (or create one if it is no longer included on the repo), generate CMake files once again (either MinGW or Unix makefiles) with `cmake -G "MinGW Makefiles" ../`, and then build with `cmake --build .`. Now you can run `./test` (or `test.exe` for Windows, not WSL) and should see the demo run!  
 
 To use the library, you just need to include it and all the other includes, and link it and all the other libraries which you should have compiled now.  
