@@ -9,7 +9,7 @@ First, we will build GLFW. Clone GLFW to some folder: `git clone https://github.
 
 Next, we will build FreeType. Go to this [SourceForge link](https://sourceforge.net/projects/freetype/files/) and download the latest version. After unzipping, enter the folder and do exactly the same as before - create a build folder, create CMake files, build. Then copy and paste `libfreetype.a` into the `lib` directory where you cloned Onyx to.  
 
-Unfortunately, FreeType depends on two other libraries, so we have to install those two. The first is zlib, which can be downloaded (direct download) from [here](https://www.zlib.net/zlib131.zip). Same process, make the build folder, blah blah blah, copy `libzlib.a` to the `lib` dir.  
+Unfortunately, FreeType depends on two other libraries, so we have to install those two. The first is zlib, which can be downloaded (direct download) from [here](https://www.zlib.net/zlib131.zip). Same process, make the build folder, blah blah blah, copy `libzlib.a` (may be `libz.a`) to the `lib` dir.  
 
 The final library that FreeType depends on is BZip2 which, like I said, does not use CMake, so we have to use its pre-made Makefile - it worked for me, hope it will for you too. [Direct Download](https://sourceware.org/pub/bzip2/bzip2-latest.tar.gz) The folder has a `Makefile` in it, so either on Linux or WSL, run `make` and hope for the best. Its makefile does give you some info along the way. Once that is finished, you should have a `libbz2.a` (I believe not in its own directory, instead piled with everything else) that you can copy and paste to you know where.  
 
