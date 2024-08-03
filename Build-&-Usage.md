@@ -39,10 +39,10 @@ target_include_directories(a PUBLIC ${CMAKE_SOURCE_DIR}/include/)
 
 if(WIN32) # Windows system
     target_link_directories(a PUBLIC ${CMAKE_SOURCE_DIR}/lib-win64/)
-    target_link_libraries(a PUBLIC onyx opengl32 glfw3 freetype bz2 zlib garnet)
+    target_link_libraries(a PUBLIC onyx opengl32 glfw3 freetype bz2 zlib)
 else() # UNIX System (this won't work on MacOS, you'll need to add more else branches for that)
     target_link_directories(a PUBLIC ${CMAKE_SOURCE_DIR}/lib-linux/)
-    target_link_libraries(a PUBLIC onyx GL glfw3 X11 freetype bz2 z garnet)
+    target_link_libraries(a PUBLIC onyx GL glfw3 X11 freetype bz2 z)
 endif()
 
 ```  
