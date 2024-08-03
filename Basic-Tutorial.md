@@ -3,7 +3,7 @@ This is a tutorial that will help you easily get started creating projects with 
 Before we get into the code, we need to set up our project.  
 
 ## Setup
-Use the [Build](https://github.com/jopo86/onyx/wiki/Build) page for detailed download/build instructions.  
+Use the [Build & Usage](https://github.com/jopo86/onyx/wiki/build-&-usage) page for detailed download/build instructions.  
 
 ## Start Coding!
 Starting from a blank slate, include `Onyx/Core.h` if you haven't already. The first steps are to create an error handler (not necessary but recommended) and initialize the library using that handler. (If you don't create an error handler, which you may not for production since it would be slightly faster, then you can just call Init() with no arguments.) Let's terminate the library after. All of the code from this point will come before the terminate call.
