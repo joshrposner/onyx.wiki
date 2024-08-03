@@ -18,7 +18,7 @@ Let's also declare that we will be using Vec2, Vec3, and Vec4, since it is annoy
 ```cpp
 using Onyx::Math::Vec2, Onyx::Math::Vec3, Onyx::Math::Vec4
 ```
-_Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20. In VSCode, create a `settings.json` file in the `.vscode` directory (if it's not there already), and add the following option: `"C_Cpp.default.cppStandard": "c++17"`_  
+_Note - you cannot use multiple using directives like this if you are compiling older than C++17. To switch to C++17/20 in Visual Studio, open project properties, and under General, change the C++ Language Standard to ISO C++17 or ISO C++20. In VSCode, create a `settings.json` file in the `.vscode` directory (if it's not there already), and add the following option: `"C_Cpp.default.cppStandard": "c++17"`. For CMake, add this to `CMakeLists.txt`: `set(CMAKE_CXX_STANDARD 17)`_  
 
 ## The Window
 Now, let's create a window. We will use the `Window` class, so include `Onyx/Window.h`. When we create a window, we pass it a `WindowProperties` struct (simply because there are many window properties that we can customize, and it would be annoying to have like 15 constructor arguments). We can look into all the window properties later, but for now we will just set the title, width, and height of the window. We need to initialize the window after creating it (which initializes OpenGL), and dispose it before the program ends.  
