@@ -304,7 +304,7 @@ fpsCounter.setPosition(Vec2(20.0f, window.getBufferHeight() - roboto.getSize() -
 //...
 renderer.add(fpsCounter);
 ```
-We have to update the text each frame to display the FPS. We can get the FPS with `window.getFPS()`, which works as long as we are correctly calling `window.startRender()` and `window.endRender(0)` each frame.  
+We have to update the text each frame to display the FPS. We can get the FPS with `window.getFPS()`, which works as long as we are correctly calling `window.startRender()` and `window.endRender()` each frame.  
 ```cpp
 // in mainloop
 fpsCounter.setText("FPS: " + std::to_string(window.getFPS())); // may need to #include <string> to get std::to_string
